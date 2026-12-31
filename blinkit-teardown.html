@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blinkit Tear-Down: The Silent Out-of-Stock</title>
+<style>
+  @font-face{font-family:'Fraunces';src:url('assets/Fraunces.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Inter';src:url('assets/Inter.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Inter';src:url('assets/Inter-Italic.ttf') format('truetype');font-weight:100 900;font-style:italic;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-Regular.ttf') format('truetype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-Medium.ttf') format('truetype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap;}
+
+  :root{
+    --ink:#1b1a16;--ink2:#504e47;--muted:#8c887e;
+    --line:#e7e3d8;--hair:#efece3;--paper:#fdfcf9;--wash:#f6f3ea;
+    --yellow:#f8cb46;--yellow-wash:#fdf4d4;--yellow-bd:#f0d98f;--yellow-ink:#8a6b05;
+    --clay:#b23f2b;--clay-wash:#faece7;--clay-bd:#ecccc3;--clay-ink:#7a2b1c;
+    --green:#1c7a3b;--green-wash:#eaf4ec;--green-bd:#c9e2cf;--green-ink:#155c2c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#cfccc1;}
+  body{font-family:'Inter',sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.4px;line-height:1.48;font-weight:400;-webkit-font-smoothing:antialiased;}
+  @page{ size:A4; margin:0; }
+  .page{width:210mm;background:var(--paper);margin:0 auto;padding:15mm 15mm 12mm 15mm;position:relative;break-before:page;}
+  .page:first-of-type{break-before:avoid;}
+  .card,.fstep,.mcell,.vq,.s4,.g3,.pt,.mock,.rollout,.verdict,.lrow,.lhead,.thesis,.metrics,.voice,.steps4,.grid3,.flow,.row2,.flaw,.fixlead{break-inside:avoid;}
+  .fixhead,.klabel,.mast,.sec,.toprule{break-after:avoid;}
+  .lhead{break-after:avoid;}
+  @media print{ html,body{background:#fff;} .page{margin:0;} }
+
+  .serif{font-family:'Fraunces',Georgia,serif;}
+  strong,b{font-weight:600;color:var(--ink);}
+  .klabel{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);}
+
+  .sec{display:flex;align-items:center;gap:8px;margin:0 0 7px;}
+  .sec .t{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink);white-space:nowrap;}
+  .sec .ln{height:1px;flex:1;background:var(--line);}
+  .sec.red .t{color:var(--clay);} .sec.green .t{color:var(--green);}
+
+  /* cards */
+  .card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;}
+  .card.red{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .card.green{background:var(--green-wash);border-color:var(--green-bd);}
+  .card.yellow{background:var(--yellow-wash);border-color:var(--yellow-bd);}
+  .card.wash{background:var(--wash);}
+  .lb3{border-left:3px solid var(--line);}
+  .lb3.red{border-left-color:var(--clay);}
+  .lb3.green{border-left-color:var(--green);}
+  .lb3.yellow{border-left-color:var(--yellow);}
+
+  ul.tick{list-style:none;}
+  ul.tick li{position:relative;padding-left:12px;margin-bottom:4px;color:var(--ink2);line-height:1.44;}
+  ul.tick li::before{content:"";position:absolute;left:0;top:5px;width:4px;height:4px;border-radius:50%;background:var(--muted);}
+  ul.tick.r li::before{background:var(--clay);}
+  ul.tick.g li::before{background:var(--green);}
+  ul.tick li b{color:var(--ink);font-weight:600;}
+
+  /* masthead */
+  .mast{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  .brandrow{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+  .brandrow img{width:29px;height:29px;border-radius:7px;display:block;}
+  .brandrow .k{font-family:'Plex Mono',monospace;font-size:7.2px;font-weight:500;letter-spacing:.19em;text-transform:uppercase;color:var(--muted);line-height:1.5;}
+  h1.title{font-family:'Fraunces',serif;font-weight:600;font-size:29px;line-height:1.02;letter-spacing:-.015em;font-variation-settings:"opsz" 140;color:var(--ink);}
+  .subtitle{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:13px;color:var(--ink2);margin-top:5px;font-variation-settings:"opsz" 40;}
+  .mast .meta{text-align:right;font-family:'Plex Mono',monospace;font-size:7.4px;color:var(--muted);line-height:1.8;white-space:nowrap;padding-top:2px;}
+  .mast .meta .nm{color:var(--ink);font-weight:600;font-size:8.4px;}
+  .toprule{height:2px;background:var(--ink);margin:10px 0 0;}
+
+  /* thesis */
+  .thesis{display:flex;gap:13px;margin-top:11px;align-items:stretch;}
+  .thesis .side{width:96px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;}
+  .thesis .side .lab{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--yellow-ink);}
+  .status{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-family:'Plex Mono',monospace;font-size:6.8px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--clay);background:#fff;border:1px solid var(--clay-bd);border-radius:4px;padding:3px 6px;width:fit-content;}
+  .status .d{width:5px;height:5px;border-radius:50%;background:var(--clay);}
+  .thesis .body{flex:1;}
+  .thesis p{font-size:10.6px;line-height:1.5;color:var(--ink2);}
+  .thesis p .lead-in{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);font-size:11px;}
+
+  /* flow */
+  .flow{display:flex;gap:6px;margin-top:5px;}
+  .fstep{flex:1;border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:8px 6px 7px;position:relative;}
+  .fstep .n{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;color:var(--muted);}
+  .fstep svg{width:16px;height:16px;display:block;margin:5px 0 5px;stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .fstep .lb{font-size:8.2px;font-weight:600;color:var(--ink);line-height:1.2;}
+  .fstep.flag{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .fstep.flag svg{stroke:var(--clay);} .fstep.flag .lb{color:var(--clay);}
+  .fstep .mk{font-family:'Plex Mono',monospace;font-size:6px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--clay);margin-top:4px;line-height:1.3;}
+  .flownote{display:flex;justify-content:space-between;margin-top:5px;font-size:7.9px;color:var(--muted);}
+  .flownote b{color:var(--ink2);font-weight:600;}
+
+  /* contrast + flaw */
+  .row2{display:flex;gap:10px;margin-top:3px;}
+  .row2 .col{flex:1;}
+  .ch{font-size:9.2px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .ch .pin{font-family:'Plex Mono',monospace;font-size:9px;font-weight:700;}
+  .ch.red .pin{color:var(--clay);} .ch.green .pin{color:var(--green);}
+  .ch.red{color:var(--clay-ink);} .ch.green{color:var(--green-ink);}
+
+  .flaw{display:flex;gap:10px;margin-top:3px;}
+  .flaw .pts{flex:1.12;}
+  .pt{display:flex;gap:9px;margin-bottom:7px;}
+  .pt .num{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--yellow-ink);line-height:1;width:16px;flex-shrink:0;font-variation-settings:"opsz" 40;}
+  .pt p{font-size:8.9px;line-height:1.44;color:var(--ink2);}
+  .pt p b{color:var(--ink);}
+  .aside{flex:.92;}
+  .aside .h{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-bottom:6px;}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:3px;}
+  .mcell{border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:8px 9px;}
+  .mcell.bad{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .mcell .v{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--ink);line-height:1;font-variation-settings:"opsz" 80;}
+  .mcell.bad .v{color:var(--clay);}
+  .mcell .l{font-size:7.8px;color:var(--ink2);margin-top:5px;line-height:1.32;font-weight:500;}
+  .mcell .s{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+  /* voice */
+  .voice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:3px;}
+  .vq{border:1px solid var(--clay-bd);background:var(--clay-wash);border-left:3px solid var(--clay);border-radius:8px;padding:8px 9px;}
+  .vq .q{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:9.2px;color:var(--ink);line-height:1.4;font-variation-settings:"opsz" 30;}
+  .vq .a{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--clay-ink);margin-top:5px;}
+  .vnote{font-size:7.9px;color:var(--ink2);margin-top:7px;line-height:1.46;}
+  .vnote b{color:var(--ink);font-weight:600;}
+
+  .foot{margin-top:16px;padding-top:7px;border-top:1px solid var(--line);font-family:'Plex Mono',monospace;font-size:6.5px;color:var(--muted);line-height:1.55;}
+  .foot b{color:var(--ink2);font-weight:600;}
+  .pgno{margin-top:9px;text-align:right;font-family:'Plex Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.08em;}
+
+  /* page 2 */
+  .fixhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--green);padding-bottom:9px;}
+  .fixhead h2{font-family:'Fraunces',serif;font-weight:600;font-size:25px;letter-spacing:-.015em;color:var(--ink);line-height:1;font-variation-settings:"opsz" 120;}
+  .fixhead .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:10.5px;color:var(--ink2);margin-top:5px;font-variation-settings:"opsz" 30;}
+  .fixhead .tag{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#fff;background:var(--green);padding:4px 9px;border-radius:5px;white-space:nowrap;}
+  .fixlead{font-size:9.6px;color:var(--ink2);margin-top:10px;line-height:1.5;}
+  .fixlead b{color:var(--ink);font-weight:600;}
+
+  .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px;}
+  .s4{border:1px solid var(--green-bd);border-top:3px solid var(--green);border-radius:8px;background:var(--green-wash);padding:9px;}
+  .s4 svg{width:16px;height:16px;stroke:var(--green);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px;}
+  .s4 .k{font-family:'Plex Mono',monospace;font-size:6.6px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--green-ink);}
+  .s4 h4{font-size:9px;font-weight:600;margin:3px 0 3px;}
+  .s4 p{font-size:8.2px;color:var(--ink2);line-height:1.42;}
+
+  .mock{display:flex;gap:13px;align-items:center;margin-top:11px;border:1px solid var(--line);border-radius:10px;background:var(--wash);padding:11px 13px;}
+  .phone{width:136px;flex-shrink:0;border:1.5px solid var(--ink);border-radius:13px;padding:9px;background:#fff;}
+  .phone .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+  .phone .ph .bk{font-family:'Fraunces',serif;font-weight:600;font-size:9px;}
+  .phone .ph .bk i{color:var(--green);font-style:normal;}
+  .phone .ph .live{font-family:'Plex Mono',monospace;font-size:6px;color:var(--green);display:flex;align-items:center;gap:3px;}
+  .phone .ph .live::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);display:inline-block;}
+  .card-sw{border:1px solid var(--clay-bd);border-radius:8px;padding:8px;background:var(--clay-wash);}
+  .card-sw .oos{font-size:7.5px;color:var(--muted);}
+  .card-sw .oos .tag{font-family:'Plex Mono',monospace;font-size:5.8px;color:var(--clay);text-transform:uppercase;letter-spacing:.05em;}
+  .card-sw .to{font-family:'Plex Mono',monospace;font-size:6.2px;color:var(--green);margin:5px 0 2px;letter-spacing:.03em;}
+  .card-sw .new{font-size:8.3px;font-weight:600;color:var(--ink);}
+  .card-sw .rate{display:flex;align-items:center;gap:3px;font-family:'Plex Mono',monospace;font-size:6.3px;font-weight:600;color:var(--green-ink);margin-top:4px;}
+  .card-sw .rate svg{width:8px;height:8px;fill:var(--green);stroke:none;}
+  .card-sw .pp{font-size:6.9px;color:var(--green);font-weight:600;margin-top:3px;}
+  .phone .btns{display:flex;gap:6px;margin-top:8px;}
+  .phone .btn{flex:1;text-align:center;font-size:7.5px;font-weight:600;padding:5px 0;border-radius:7px;}
+  .btn.keep{background:var(--yellow);color:#4a3a06;}
+  .btn.undo{background:#fff;border:1px solid var(--line);color:var(--ink2);}
+  .mock .mt{flex:1;}
+  .mock .mt h4{font-family:'Fraunces',serif;font-weight:600;font-size:10.5px;margin-bottom:6px;color:var(--ink);line-height:1.2;font-variation-settings:"opsz" 40;}
+  .mock .mt li{font-size:8.5px;}
+
+  .grid3{display:grid;grid-template-columns:1fr .82fr 1fr;gap:9px;margin-top:11px;}
+  .g3{border-radius:8px;padding:9px 10px;border:1px solid var(--line);}
+  .g3.why{background:var(--green-wash);border-color:var(--green-bd);}
+  .g3.kpis{background:var(--wash);}
+  .g3.risk{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .g3 h3{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px;}
+  .g3.why h3{color:var(--green-ink);} .g3.risk h3{color:var(--clay);} .g3.kpis h3{color:var(--ink);}
+  .g3 p{font-size:8.4px;color:var(--ink2);line-height:1.42;margin-bottom:6px;}
+  .g3 p b{color:var(--ink);font-weight:600;}
+  .kpi{list-style:none;}
+  .kpi li{display:flex;justify-content:space-between;gap:8px;font-size:8.2px;color:var(--ink2);padding:3px 0;border-bottom:1px solid var(--hair);}
+  .kpi li:last-child{border-bottom:0;}
+  .kpi li .d{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;white-space:nowrap;}
+  .kpi li .d.up{color:var(--green);} .kpi li .d.dn{color:var(--clay);}
+
+  .rollout{margin-top:11px;background:var(--green-wash);border:1px solid var(--green-bd);border-left:3px solid var(--green);border-radius:8px;padding:10px 12px;}
+  .rollout .h{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--green-ink);margin-bottom:5px;}
+  .rollout p{font-size:8.8px;color:var(--ink2);line-height:1.48;}
+  .rollout p b{color:var(--ink);font-weight:600;}
+
+  /* page 3 ledger */
+  .ledger{margin-top:11px;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .lhead,.lrow{display:flex;}
+  .lhead{background:var(--ink);}
+  .lrow{border-top:1px solid var(--line);}
+  .lc{padding:9px 11px;border-right:1px solid var(--hair);}
+  .lc:last-child{border-right:0;}
+  .col-a{flex:0 0 22%;} .col-b{flex:0 0 20%;} .col-c{flex:0 0 35%;} .col-d{flex:1;}
+  .lhead .lc{font-family:'Plex Mono',monospace;font-size:6.7px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#d8d4c7;border-right-color:#3a382f;padding-top:8px;padding-bottom:8px;}
+  .lhead .col-c{color:var(--yellow);}
+  .lrow .col-c{background:var(--clay-wash);}
+  .lc .ship{font-size:9px;font-weight:600;color:var(--ink);line-height:1.26;}
+  .lc .date{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--muted);margin-top:4px;}
+  .lc .txt{font-size:8px;color:var(--ink2);line-height:1.42;}
+  .col-c .txt{color:var(--clay-ink);}
+  .lc .proof{font-family:'Plex Mono',monospace;font-size:6.5px;color:var(--muted);line-height:1.58;}
+  .lc .proof b{color:var(--clay);font-weight:600;}
+
+  .verdict{margin-top:12px;display:flex;gap:13px;align-items:flex-start;background:var(--ink);border-radius:9px;padding:13px 15px;}
+  .verdict .vk{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--yellow);white-space:nowrap;padding-top:3px;}
+  .verdict p{font-size:9.8px;line-height:1.5;color:#e9e7df;}
+  .verdict p b{color:#fff;font-weight:600;}
+  .verdict p .fix{color:#7fe0a0;font-weight:600;}
+  .readcols{display:flex;gap:10px;margin-top:3px;}
+  .readcols .card{flex:1;}
+  .readcols p{font-size:8.4px;color:var(--ink2);line-height:1.48;}
+
+  /* page 4 engineering */
+  .eh{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+  .eh.g{color:var(--green-ink);} .eh.r{color:var(--clay);} .eh.n{color:var(--ink);}
+  .ecard ul.tick li{font-size:8.2px;line-height:1.4;margin-bottom:4px;}
+  .ecard p{font-size:8.2px;color:var(--ink2);line-height:1.44;}
+  .ecard p b,.ecard li b{color:var(--ink);font-weight:600;}
+  .effline{font-size:8.4px;color:var(--ink2);margin-top:7px;line-height:1.45;}
+  .effline b{color:var(--ink);font-weight:600;}
+
+  /* ===== readability pass: larger type, more air, mobile-friendlier ===== */
+  body{font-size:11px;line-height:1.5;}
+  .klabel{font-size:8.6px;} .sec .t{font-size:8.6px;}
+  h1.title{font-size:31px;} .subtitle{font-size:14px;}
+  .mast .meta{font-size:8.4px;} .mast .meta .nm{font-size:9.6px;}
+  .thesis p{font-size:12px;} .thesis p .lead-in{font-size:12.5px;} .status{font-size:7.8px;}
+  .fstep .n{font-size:8px;} .fstep .lb{font-size:9.4px;} .fstep .mk{font-size:6.8px;} .flownote{font-size:9px;}
+  .ch{font-size:10.5px;} .ch .pin{font-size:10px;}
+  .pt .num{font-size:17px;} .pt p{font-size:10.4px;} .aside .h{font-size:8.2px;}
+  ul.tick li{font-size:10.4px;line-height:1.46;}
+  .mcell .v{font-size:21px;} .mcell .l{font-size:9px;} .mcell .s{font-size:7.4px;}
+  .vq .q{font-size:10.6px;} .vq .a{font-size:7.4px;} .vnote{font-size:9px;}
+  .foot{font-size:8px;} .pgno{font-size:8px;}
+  .fixhead h2{font-size:27px;} .fixhead .sub{font-size:11.6px;} .fixhead .tag{font-size:7.8px;}
+  .fixlead{font-size:11.4px;line-height:1.56;}
+  .s4 .k{font-size:7.6px;} .s4 h4{font-size:10.2px;} .s4 p{font-size:9.6px;}
+  .mock .mt h4{font-size:12px;} .mock .mt li{font-size:10px;}
+  .phone .ph .bk{font-size:10px;} .card-sw .new{font-size:9.2px;} .card-sw .oos{font-size:8.2px;} .phone .btn{font-size:8.4px;}
+  .g3 h3{font-size:8.2px;} .g3 p{font-size:9.8px;} .kpi li{font-size:9.4px;} .kpi li .d{font-size:8px;}
+  .rollout .h{font-size:8.2px;} .rollout p{font-size:10px;}
+  .lhead .lc{font-size:7.8px;} .lc .ship{font-size:10px;} .lc .date{font-size:7.4px;} .lc .txt{font-size:9.6px;} .lc .proof{font-size:7.6px;}
+  .verdict .vk{font-size:8.2px;} .verdict p{font-size:11px;}
+  .readcols p{font-size:9.8px;}
+  .eh{font-size:8.2px;} .ecard ul.tick li{font-size:9.8px;} .ecard p{font-size:9.8px;} .effline{font-size:9.8px;}
+  .sec{margin-bottom:9px;}
+  /* density pass: keep per-part page starts, pack the content tighter */
+  .page{padding:12mm 14mm 9mm 14mm;}
+  .foot{margin-top:9px;}
+  .card{padding:7px 10px;}
+  .sec{margin-bottom:5px;}
+  .fixlead{margin-top:8px;line-height:1.38;}
+  ul.tick li{line-height:1.32;margin-bottom:2px;}
+  .lc{padding:4px 9px;}
+  .ecard p{margin-bottom:2px;line-height:1.34;}
+  .ecard ul.tick li{line-height:1.3;}
+  .card{padding:6px 9px;}
+  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2{margin-top:9px;}
+  /* keep body type big; reclaim a sliver from the oversized headline and rhythm so dense parts fit one page */
+  .foot,.pgno{break-before:avoid;}
+  .foot,.pgno{break-inside:avoid;}
+  .fixhead h2{font-size:23px;}
+  .foot{margin-top:6px;padding-top:4px;}
+  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2,.flow,.metrics,.voice{margin-top:7px;}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <div class="mast">
+    <div>
+      <div class="brandrow">
+        <img src="assets/blinkit-logo.png" alt="Blinkit">
+        <div class="k">Product tear-down<br>Quick commerce · India</div>
+      </div>
+      <h1 class="title">The Silent Out&#8209;of&#8209;Stock</h1>
+      <div class="subtitle">where Blinkit's ten&#8209;minute promise quietly breaks</div>
+    </div>
+    <div class="meta">
+      <div class="nm">Tanishq Choudhury</div>
+      Blinkit · cart to doorstep<br>December 2026<br>Eight parts
+    </div>
+  </div>
+  <div class="toprule"></div>
+
+  <div class="thesis">
+    <div class="card yellow lb3 yellow side">
+      <div class="lab">The thesis</div>
+      <div class="status"><span class="d"></span>Still open · Dec 2026</div>
+    </div>
+    <div class="body card wash" style="display:flex;align-items:center;">
+      <p><span class="lead-in">Blinkit wins the one number it competes on:</span> a 94.4% in&#8209;stock rate, the best in Indian quick commerce. The trouble is the other 5.6%. When an item sells out between your payment and the picker reaching the shelf, Blinkit drops it quietly, refunds you on its own schedule, and lets you discover the gap only when the bag arrives short. The headline number hides the exact moment that breaks trust.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The flow, end to end</span><span class="ln"></span></div>
+    <div class="flow">
+      <div class="fstep"><div class="n">01</div><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg><div class="lb">Open app</div></div>
+      <div class="fstep"><div class="n">02</div><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><line x1="20" y1="20" x2="15.5" y2="15.5"/></svg><div class="lb">Browse, search</div></div>
+      <div class="fstep"><div class="n">03</div><svg viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/><path d="M3 4h2.2l2 11h9.3l1.9-8H6.2"/></svg><div class="lb">Add to cart</div></div>
+      <div class="fstep"><div class="n">04</div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><line x1="3" y1="10.5" x2="21" y2="10.5"/><circle cx="16.5" cy="14.5" r="1.1"/></svg><div class="lb">Checkout, pay</div></div>
+      <div class="fstep flag"><div class="n">05</div><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><line x1="12" y1="12" x2="12" y2="21"/></svg><div class="lb">Picker packs</div><div class="mk">failure starts here</div></div>
+      <div class="fstep"><div class="n">06</div><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><line x1="3.5" y1="21" x2="18.5" y2="21"/><circle cx="13" cy="12.5" r="0.9"/></svg><div class="lb">Delivered, short</div></div>
+    </div>
+    <div class="flownote">
+      <span><b>On your screen:</b> fast, smooth, everything looks in stock.</span>
+      <span><b>In the store:</b> stock is only real once a human reaches the shelf.</span>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The demo vs. the reality</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card green lb3 green">
+        <div class="ch green"><span class="pin">&plus;</span> The path everyone demos</div>
+        <ul class="tick g">
+          <li>The catalog shows the item in stock at your store, so it goes in the cart in two taps.</li>
+          <li>Checkout is quick and the timer promises about ten minutes.</li>
+          <li>The order completes, and the availability dashboard reads ninety&#8209;four percent.</li>
+        </ul>
+      </div>
+      <div class="col card red lb3 red">
+        <div class="ch red"><span class="pin">&times;</span> The part a demo cannot show</div>
+        <ul class="tick r">
+          <li>Availability is a forecast. Adding to the cart reserves nothing.</li>
+          <li>A popular line sells out between payment and packing, worst in the evening rush.</li>
+          <li>The app drops the line and refunds it without asking. You learn at the door.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec red"><span class="t">The flaw, and why it is so hard to catch</span><span class="ln"></span></div>
+    <div class="flaw">
+      <div class="pts card wash">
+        <div class="pt"><div class="num">1</div><p><b>It is rare and never repeats.</b> At a 94.4% in&#8209;stock rate it lands on roughly one item in seventeen, almost never during a scripted run, so it barely shows up in a demo, a funnel chart, or a test script.</p></div>
+        <div class="pt"><div class="num">2</div><p><b>It happens where no one is looking.</b> The miss occurs inside the dark store after checkout, on the picker's side. There is no screen to capture. Your app stays calm while the order quietly shrinks.</p></div>
+        <div class="pt" style="margin-bottom:0"><div class="num">3</div><p><b>It gets filed as a win.</b> The public story, and Blinkit's own blog, is all speed and high availability. The 6% that fails has no stated design thinking anywhere, so the failure stays invisible inside the company too.</p></div>
+      </div>
+      <div class="aside card red lb3 red">
+        <div class="h">Why it actually hurts</div>
+        <ul class="tick r">
+          <li>It fails the one thing people open Blinkit to do: get something right now. A refund that lands in three to five days is the opposite of that.</li>
+          <li>The miss tends to hit the carts that matter most. One missing onion ruins the meal you ordered it for.</li>
+          <li>The recovery can make it worse. People report being handed a coupon they never asked for in place of a refund.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">What the numbers say</span><span class="ln"></span></div>
+    <div class="metrics">
+      <div class="mcell"><div class="v">94.4%</div><div class="l">In&#8209;stock rate, best in category</div><div class="s">Bernstein · 150 SKUs · 10 days</div></div>
+      <div class="mcell bad"><div class="v">~5%</div><div class="l">Availability lost across the day</div><div class="s">vs 11% Instamart · 6% Zepto</div></div>
+      <div class="mcell bad"><div class="v">3 to 5 days</div><div class="l">Typical wait for a refund on a dropped item</div><div class="s">From customer filings</div></div>
+      <div class="mcell"><div class="v">Fill rate</div><div class="l">The metric this moves, already tracked</div><div class="s">Orders with no substitution</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec red"><span class="t">Voice of the customer · documented, not invented</span><span class="ln"></span></div>
+    <div class="voice">
+      <div class="vq"><div class="q">A checkout flagged curd out of stock and promised a refund. A week later it had not arrived.</div><div class="a">Voxya filing · Oct 2025</div></div>
+      <div class="vq"><div class="q">A free litre of oil was missing. Support offered a hundred&#8209;rupee coupon, not the item.</div><div class="a">Business Today · Dec 2024</div></div>
+      <div class="vq"><div class="q">Three items were picked from the shelf, but only two of them were ever refunded.</div><div class="a">Voxya filing · Mar 2026</div></div>
+    </div>
+    <div class="vnote">Paraphrased from public complaints and consumer&#8209;forum filings, representative rather than exhaustive. <b>The pattern is systemic:</b> India's National Consumer Helpline lists "paid amount not refunded" and "product missing" among Blinkit's most&#8209;filed categories, and in 2023 a South Mumbai consumer commission held Blinkit liable for an undelivered item it never refunded.</div>
+  </div>
+
+  <div class="foot"><b>Scope.</b> A critique of the handoff from cart to fulfilment. Built from Blinkit's public blog (engineering and culture posts only, nothing on this flow) and third&#8209;party availability studies. External figures are directional, not internal.</div>
+  <div class="pgno">01 / The teardown</div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px;color:var(--green-ink)">The fix</div>
+  <div class="fixhead">
+    <div>
+      <h2>Smart Swap</h2>
+      <div class="sub">pre&#8209;authorised substitution, settled in the moment instead of days later</div>
+    </div>
+    <div class="tag">Proposed</div>
+  </div>
+  <div class="fixlead"><b>Resolve the miss while the customer is still in the order and still willing to spend,</b> not later from a support queue, and do it without adding a step or a second to checkout. Nothing is checked against the shelf at checkout; the shelf is still read only at pick&#8209;time, exactly as today.</div>
+
+  <div class="steps4">
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z"/></svg><div class="k">At add to cart</div><h4>Capture intent once</h4><p>When a live count shows an item nearly out, say two or three left, one tap sets what to do if it goes: best match (ranked by rating and price), a named alternative, or a refund.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.5 2.5 4.7-5.2"/></svg><div class="k">At checkout</div><h4>A saved default, read instantly</h4><p>No live stock check. The app reads the precomputed plan, so it is one glance and an optional tap, or none at all if a default is saved.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 8-11h-5z"/></svg><div class="k">On a stockout</div><h4>The swap runs live</h4><p>When the picker finds the shelf empty, the pre&#8209;approved swap executes and the order stays whole.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M4 12h11a5 5 0 0 1 0 10h-3"/><path d="M8 8l-4 4 4 4"/></svg><div class="k">Just after</div><h4>Sixty seconds to undo</h4><p>A quick keep or undo that never holds the order. A visible choice, not a silent deletion, and not a gate.</p></div>
+  </div>
+
+  <div class="mock">
+    <div class="phone">
+      <div class="ph"><span class="bk">blink<i>it</i></span><span class="live">packing</span></div>
+      <div class="card-sw">
+        <div class="oos"><s>Amul Gold Milk, 500 ml</s> &nbsp;<span class="tag">out of stock</span></div>
+        <div class="to">swapped to</div>
+        <div class="new">Mother Dairy Full Cream, 500 ml</div>
+        <div class="rate"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.9 6.6 19.7l1.2-6L3.3 9.3l6.1-.7z"/></svg>4.4 &rarr; 4.5 · rated as good or better</div>
+        <div class="pp">Price protected. You pay nothing more.</div>
+      </div>
+      <div class="btns"><div class="btn keep">Keep swap</div><div class="btn undo">Undo</div></div>
+    </div>
+    <div class="mt">
+      <h4>The core move: turn an invisible miss into a visible, fair choice.</h4>
+      <ul class="tick g">
+        <li><b>Quality matched, never downgraded.</b> Ratings and reviews rank the swap, not pack size alone, so a top&#8209;rated product is never replaced with a cheaper, lower&#8209;rated one.</li>
+        <li><b>Price protected by rule.</b> A swap never costs more without a yes, which removes the main objection to automatic substitution.</li>
+        <li><b>High confidence only, with hard gates.</b> Above the rating rank sit non&#8209;negotiable checks: veg or non&#8209;veg must match, allergens must be compatible, price is compared per unit, and the category is exact. The swap fires only on a close match that clears all of them; anything looser falls back to an instant refund and an apology credit.</li>
+        <li><b>It learns.</b> Every keep or undo trains the next suggestion, so acceptance climbs over time.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="g3 why">
+      <h3>Why it works</h3>
+      <p><b>It defends the promise at the moment it is under threat.</b> The customer is still in the order and still wants it completed.</p>
+      <p><b>It turns a refund back into revenue.</b> Each saved line protects the basket instead of clawing money back.</p>
+      <p><b>It cuts the expensive tail.</b> Fewer "where is my item" tickets, fewer coupon disputes.</p>
+    </div>
+    <div class="g3 kpis">
+      <h3>Metrics to move</h3>
+      <ul class="kpi">
+        <li>Fill rate, no sub <span class="d up">primary ↑</span></li>
+        <li>Refund rate / order <span class="d dn">↓</span></li>
+        <li>Swap acceptance <span class="d up">↑</span></li>
+        <li>Order NPS, affected <span class="d up">↑</span></li>
+        <li>Repeat after a miss <span class="d up">↑</span></li>
+        <li>Tickets / 1k orders <span class="d dn">↓</span></li>
+      </ul>
+    </div>
+    <div class="g3 risk">
+      <h3>Risks and guardrails</h3>
+      <p><b>A wrong swap erodes trust.</b> Fire only on high confidence, make undo effortless, fall back to a refund.</p>
+      <p><b>Substitution fatigue.</b> One plan at checkout, not a prompt on every item.</p>
+      <p><b>Catalog gaps.</b> Start narrow, on fresh and dairy, as an A/B before any wider rollout.</p>
+    </div>
+  </div>
+
+  <div class="rollout">
+    <div class="h">Rollout, in one move</div>
+    <p>Ship it where the pain is densest. Put it live first on the highest&#8209;stockout categories, fresh produce, dairy and eggs, during the evening windows when availability drops the most, held out against a control on <b>fill rate and refund rate</b>. Widen the categories and times only as swap acceptance clears a confidence bar. There is no new screen for the customer to learn. It lives inside the cart and a single notification.</p>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="card yellow lb3 yellow ecard">
+      <div class="eh n" style="color:var(--yellow-ink)">Edge case · the customer who gets busy and never looks</div>
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:11.5px;color:var(--ink);line-height:1.2;margin-bottom:6px;font-variation-settings:'opsz' 40;">They forget to check their phone. By design, they do not need to, and the order never stalls waiting for them.</div>
+      <div style="display:flex;gap:14px;">
+        <ul class="tick" style="flex:1;margin:0;">
+          <li><b>Consent is captured at checkout,</b> when they are paying attention, not at pick&#8209;time. The swap runs on that pre&#8209;set rule, so a busy or absent customer never holds the order up.</li>
+          <li><b>The undo is a courtesy, not a gate.</b> It runs alongside packing and transit and never holds the rider, so silence just means the pre&#8209;approved swap stands and the order arrives on time.</li>
+        </ul>
+        <ul class="tick" style="flex:1;margin:0;">
+          <li><b>Defaults do the safe thing per item.</b> A rating&#8209;matched, same&#8209;price swap proceeds; anything uncertain, no close match, a diet or brand&#8209;sensitive item, a high&#8209;value line, defaults to an instant refund rather than a guess.</li>
+          <li><b>Still reversible after delivery.</b> If they look only once the bag is at the door, the swap returns or refunds on the spot, having never delayed anything.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><b>Sources.</b> Blinkit blog index (blinkit.com/blog, engineering and culture posts). Bernstein quick&#8209;commerce availability study via Business Today and Trak.in. Metricscart assortment analysis. Customer&#8209;reported refund timing and coupon substitution from App Store reviews and published filings. All external figures are third&#8209;party and directional.</div>
+  <div class="pgno">02 / The fix</div>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px;color:var(--clay)">The honest check</div>
+  <div class="fixhead" style="border-bottom-color:var(--clay)">
+    <div>
+      <h2>Hasn't Blinkit already fixed this?</h2>
+      <div class="sub">four things they shipped nearby. each leaves the silent miss intact.</div>
+    </div>
+    <div class="tag" style="background:var(--clay)">Still open</div>
+  </div>
+  <div class="fixlead">Every row below is dated and sourced. The test is strict: a feature only counts as a fix if it stops an item you paid for from being dropped without a real&#8209;time, pre&#8209;approved, rating&#8209;matched and price&#8209;protected swap. <b>None of them does.</b></div>
+
+  <div class="ledger">
+    <div class="lhead">
+      <div class="lc col-a">What Blinkit shipped</div>
+      <div class="lc col-b">What it fixes</div>
+      <div class="lc col-c">The gap on the silent miss</div>
+      <div class="lc col-d">Dated proof it persists</div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">Post&#8209;order "add items"</div><div class="date">Dec 2025 · CEO on X</div></div>
+      <div class="lc col-b"><div class="txt">Add a forgotten item while the order is still being packed, at no extra fee.</div></div>
+      <div class="lc col-c"><div class="txt">The opposite problem. It helps you add, and does nothing when an item you already paid for is dropped for being out of stock.</div></div>
+      <div class="lc col-d"><div class="proof">Missing&#8209;item and partial&#8209;refund filings continue. <b>Voxya, Mar 2026.</b></div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">"Accept a substitute," where offered</div><div class="date">Reactive, inconsistent</div></div>
+      <div class="lc col-b"><div class="txt">Occasionally swaps or refunds an unavailable item after the fact.</div></div>
+      <div class="lc col-c"><div class="txt">No pre&#8209;authorisation and no price&#8209;protection guarantee. Shoppers report being refused an alternative and offered only the same out&#8209;of&#8209;stock item, or pushed a coupon.</div></div>
+      <div class="lc col-d"><div class="proof">App Store review, alternative refused. Coupon not refund, <b>Dec 2024.</b> Refund&#8209;denied cases, <b>2026.</b></div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">Inventory&#8209;led (1P) pivot, 94.4% in stock</div><div class="date">Q2 FY26 · Bernstein Oct 2026</div></div>
+      <div class="lc col-b"><div class="txt">Owns stock directly and leads availability, so misses are rarer than rivals'.</div></div>
+      <div class="lc col-c"><div class="txt">Lowers how often the miss happens, not how it is handled. The model also strained capacity: in the Diwali 2025 rush, warehouses paused new&#8209;product onboarding to Oct 31 and some sellers shipped only about 70% of planned stock.</div></div>
+      <div class="lc col-d"><div class="proof">Inc42, Outlook, ETtech, <b>Oct 2025.</b> Bernstein, <b>Oct 2026.</b></div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">The refund itself</div><div class="date">Current policy</div></div>
+      <div class="lc col-b"><div class="txt">Returns the item's price when a line is missing.</div></div>
+      <div class="lc col-c"><div class="txt">Often partial and slow. A 2026 teardown finds Blinkit refunds the item cost but keeps the GST and delivery fee on the missing line, with refunds reported delayed or denied.</div></div>
+      <div class="lc col-d"><div class="proof">Competitive audit, <b>2026.</b> "3 picked, 2 refunded," <b>Voxya, Mar 2026.</b></div></div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="vk">Verdict</div>
+    <p>None of these touches the core case: an item that sat in your cart, got paid for, then vanished without a real&#8209;time, pre&#8209;approved, rating&#8209;matched and price&#8209;protected swap. Blinkit has made ordering more convenient and its shelves fuller, yet the silent miss still ends the same way, in a quiet removal and a refund on Blinkit's clock. <b>As of December 2026 the gap is open,</b> <span class="fix">which is exactly the gap Smart Swap closes.</span></p>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">How to read this page</span><span class="ln"></span></div>
+    <div class="readcols">
+      <div class="card wash"><p>Adjacent features are not strawmen. Post&#8209;order add is a genuinely good convenience win, and the 1P pivot is why Blinkit leads on availability at all. The point is narrower and fairer: none of them was built to govern the moment a paid&#8209;for item disappears mid&#8209;fulfilment, so that moment still runs on silent removal plus a slow, sometimes partial refund.</p></div>
+      <div class="card wash"><p>That is why the flaw survives a 94.4% in&#8209;stock rate. Higher availability shrinks the miss; it does not change what happens inside it. The fix has to live at the point of failure, the picker hitting an empty shelf, which is precisely where Smart Swap acts and where none of the shipped features reach.</p></div>
+    </div>
+  </div>
+
+  <div class="foot"><b>Sources, this page.</b> Post&#8209;order add: CIOL, BizzBuzz, Republic (Dec 2025). Substitution and refund conduct: App Store reviews, Business Today (Dec 2024), consumercomplaints.in and Voxya filings (2025 to 2026). Inventory&#8209;led pivot and festive strain: Inc42, Outlook Business, ETtech (Oct 2025). Availability: Bernstein via Business Today and Trak.in (Oct 2026). Partial refund mechanics: published competitive audit (2026). Complaints are self&#8209;reported and paraphrased; figures are third&#8209;party and directional.</div>
+  <div class="pgno">03 / Still open</div>
+</section>
+
+<!-- ================= PAGE 5 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px">No dead ends</div>
+  <div class="fixhead" style="border-bottom-color:var(--clay)">
+    <div>
+      <h2>What if the backup runs out too?</h2>
+      <div class="sub">covering the last sliver, when A and its substitute race the same clock</div>
+    </div>
+    <div class="tag" style="background:var(--clay)">Edge case</div>
+  </div>
+  <div class="fixlead">Trigger the save on a <b>live low&#8209;stock signal</b> and name the backup at checkout, so the customer consents while informed. But one backup can run the same race as the original. <b>Depth, not a single swap,</b> is what closes it.</div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The refinement, and the catch</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card green ecard">
+        <div class="eh g">The sharper trigger</div>
+        <p>Read the live count at the assigned store and the nearby ones. When a cart item sits at or below a low mark, two or three left, show a heads&#8209;up and name the backup at checkout. Consent is then <b>informed at the best moment</b>, not hypothetical: the customer has already seen "only two left, we will send X if it goes, same price."</p>
+      </div>
+      <div class="col card red ecard">
+        <div class="eh r">The catch you caught</div>
+        <p>A is low, so we surface B. But <b>B can be low too</b>, and both can drain to zero before the picker reaches the shelf, because other live orders are pulling from the same counts. One named backup is not yet a guarantee.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Defense in depth</span><span class="ln"></span></div>
+    <div class="ledger">
+      <div class="lhead">
+        <div class="lc" style="flex:0 0 30%">Layer</div>
+        <div class="lc" style="flex:1">What it does, so A and B both missing is still covered</div>
+      </div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Hold the backup</div><div class="date">at&#8209;risk only</div></div><div class="lc" style="flex:1"><div class="txt">Soft&#8209;reserve the chosen substitute for the short pick window, so it cannot be sold from under this order. It is released the moment the primary is picked.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">A chain, not one</div><div class="date">precomputed</div></div><div class="lc" style="flex:1"><div class="txt">Pre&#8209;authorize a ranked fallback, B then C then D, all rating&#8209;matched and price&#8209;protected. The order misses only if every rung depletes in the same few minutes.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Reach nearby stores</div><div class="date">if local dries up</div></div><div class="lc" style="flex:1"><div class="txt">Check neighboring dark stores that serve the area and re&#8209;route the line when doing so does not break the promised ETA.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Resolve live at the pick</div><div class="date">instant lookup</div></div><div class="lc" style="flex:1"><div class="txt">The promise is a same&#8209;price, equal&#8209;or&#8209;better item, not a frozen SKU. The system takes the first rung still in stock, instantly, from the precomputed set.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Instant refund floor</div><div class="date">last resort</div></div><div class="lc" style="flex:1"><div class="txt">If the primary, the whole chain and nearby stores are all gone, refund that line in&#8209;session at once, not in 3 to 5 silent days. Worst case still beats today.</div></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="card green ecard" style="border-left:3px solid var(--green)">
+      <div class="eh g">Why the gap nearly closes</div>
+      <p>The hold removes the race on the chosen backup, the chain multiplies several already&#8209;small depletion odds, nearby stores add reach, and the refund floor rules out a silent short bag. For the order to still miss, the primary and every pre&#8209;ranked substitute, local and nearby, must all hit zero inside the same few&#8209;minute pick window. What remains is a fraction of a fraction of the ~5.6% we started with, and even that resolves in&#8209;session instead of as a surprise at the door.</p>
+    </div>
+  </div>
+
+  <div class="foot"><b>Note.</b> This rides on signals Blinkit already keeps: a live per&#8209;store count that drops with each order, inventory at neighboring dark stores, and the precomputed candidate chain from the build page. The only new write is a short&#8209;lived reservation on the backup. Thresholds and figures are design targets, not Blinkit&#8209;internal measurements.</div>
+  <div class="pgno">04 / No dead ends</div>
+</section>
+
+<!-- ================= PAGE 6 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px">Concurrency</div>
+  <div class="fixhead" style="border-bottom-color:var(--ink)">
+    <div>
+      <h2>The festival stampede</h2>
+      <div class="sub">holding the promise when one item is the most wanted thing in the country for ten minutes</div>
+    </div>
+    <div class="tag" style="background:var(--ink)">Systems</div>
+  </div>
+  <div class="fixlead">During a Diwali rush a hot item can fall from <b>a thousand units to near zero in seconds</b>, and two people can tap the last one in the same millisecond. A naive "read the count, then take it" oversells and breaks the promise. The fix lives at the data layer: make every claim <b>atomic</b>, and push the race off the fast path. The patterns below are standard for systems at this scale; the budgets are design targets.</div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Who gets the last unit?</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card green ecard">
+        <div class="eh g">One writer, one winner</div>
+        <p>Per&#8209;store stock sits in <b>Redis</b> as the hot&#8209;path source of truth. A claim is a <b>single atomic decrement</b>, one small Lua script that reads and writes in one step. The request that takes the count to zero wins; the very next request sees zero and is routed to the substitute in the same breath. No locks to stall on, and nothing is oversold. An <b>idempotency key</b> on each claim, the receipt for that request, means a double&#8209;tap or a network retry never decrements twice.</p>
+      </div>
+      <div class="col card wash ecard">
+        <div class="eh n">Reserve, then confirm</div>
+        <p>Checkout places a <b>short&#8209;lived hold</b>, not a final write. The pick confirms it; a timeout or an undo releases it back to the pool. You never promise a unit you do not physically have, so the count on screen and the stock on the shelf cannot drift apart for long.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Do not serialize a festival on one row</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card wash ecard">
+        <div class="eh n">Sharded counters</div>
+        <p>A single hot key hammered thousands of times a second becomes the bottleneck. So split the thousand units into <b>N buckets</b> across Redis. A buy decrements a random bucket and totals reconcile in the background, which spreads the write storm so no one key stalls the checkout.</p>
+      </div>
+      <div class="col card wash ecard">
+        <div class="eh n">Lease blocks to nodes</div>
+        <p>Each checkout server <b>leases a block</b>, say fifty units, and allocates them in memory at microsecond speed, refilling when it runs low. The central counter is touched once per block, not once per buy, so a viral item does not funnel every tap through one row.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Decouple the fast path from the slow path</span><span class="ln"></span></div>
+    <div class="card green ecard" style="border-left:3px solid var(--green)">
+      <div class="eh g">An event log, Kafka style</div>
+      <p>Every reserve, confirm, release, stockout and swap is an <b>event on a durable log</b>, ordered per store. Checkout does only the fast Redis op and emits one event; everything slower, the warehouse queue, the picker app, analytics, the substitution recompute and refunds, reads that log <b>asynchronously</b>. Idempotent consumers give exactly&#8209;once effects without ever slowing the buyer, and this same log is how the physical shelf and the logical count stay in agreement.</p>
+    </div>
+  </div>
+
+  <div class="foot"><b>Note.</b> Redis atomic operations, hot&#8209;key sharding and a Kafka&#8209;style event log are standard building blocks for quick commerce at this scale. Numbers and thresholds here are engineering design targets for this proposal, not Blinkit&#8209;internal measurements.</div>
+  <div class="pgno">05 / Concurrency</div>
+</section>
+
+<!-- ================= PAGE 7 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px">Concurrency, continued</div>
+  <div class="fixhead" style="border-bottom-color:var(--ink)">
+    <div>
+      <h2>Fast in memory, honest on the shelf</h2>
+      <div class="sub">the latency the name demands, beside the physical reality it has to run with</div>
+    </div>
+    <div class="tag" style="background:var(--ink)">Systems</div>
+  </div>
+  <div class="fixlead">Two clocks run at once. The <b>computational</b> one decides who owns which unit in milliseconds, in memory. The <b>physical</b> one, a picker walking to a shelf, is slower and can disagree. The design keeps them from blocking each other, and keeps add&#8209;to&#8209;cart to checkout a blink.</div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Festival mode</span><span class="ln"></span></div>
+    <div class="card green ecard" style="border-left:3px solid var(--green)">
+      <div class="eh g">Predict and pre&#8209;stage the contention</div>
+      <p>Demand forecasting, which Blinkit already runs to stock its stores, flags the festival spikes in advance. For those hot items the system <b>pre&#8209;expands the substitute chain and widens nearby&#8209;store sharing before the rush</b>. As a line crosses a low mark under heavy load, it surfaces the substitute right at add&#8209;to&#8209;cart, so demand spreads across the item and its alternates instead of everyone racing the same shelf.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The latency budget</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card green ecard">
+        <div class="eh g">Checkout stays a blink</div>
+        <p>The hot path is a handful of in&#8209;memory steps: one atomic reserve, one cached candidate lookup, one event emitted. <b>No database joins, no model inference, no shelf check online.</b> Targets: reserve under about 10 ms at p99, candidate lookup under about 5 ms, add&#8209;to&#8209;cart to checkout well under what a person can feel.</p>
+      </div>
+      <div class="col card wash ecard">
+        <div class="eh n">Why it holds under load</div>
+        <p>Reads scale sideways across replicas, the expensive matching is <b>precomputed offline</b> on the warehouse (the build part), and sharding plus node leases keep even a viral item off any single bottleneck. Load grows with traffic, not with a frozen hot row.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Computational beside physical</span><span class="ln"></span></div>
+    <div class="card wash ecard">
+      <div class="eh n">Two clocks, never blocking</div>
+      <p>The computational claim is instant and <b>authoritative</b> for who owns each unit. The physical pick runs after and only confirms or corrects, through the event log. When they disagree, a miscount or shrinkage, the <b>log is the referee</b>: a correction event fixes the counter and the affected line falls down the ladder from part five, nearby store then instant refund. The buyer is never left waiting on the shelf.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Every edge case, and who wins</span><span class="ln"></span></div>
+    <div class="ledger">
+      <div class="lhead">
+        <div class="lc" style="flex:0 0 34%">Case</div>
+        <div class="lc" style="flex:1">How it resolves</div>
+      </div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">Two carts, one unit</div><div class="date">the race</div></div><div class="lc" style="flex:1"><div class="txt">Atomic reserve: one winner, and the other is handed the substitute in the same breath.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">A thousand to ten in seconds</div><div class="date">festival</div></div><div class="lc" style="flex:1"><div class="txt">Sharded counters and node leases absorb the write storm. Nothing is oversold and checkout stays fast.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">Reserved, then abandoned</div><div class="date">cart dropped</div></div><div class="lc" style="flex:1"><div class="txt">The hold's short timer expires and the unit returns to the sellable pool on its own.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">Double&#8209;tap or retry</div><div class="date">duplicate</div></div><div class="lc" style="flex:1"><div class="txt">The idempotency key dedupes the request, so the count moves exactly once.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">Count says one, shelf is empty</div><div class="date">miscount</div></div><div class="lc" style="flex:1"><div class="txt">The pick emits a miss, the counter is corrected, and the line falls to the substitute chain.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">Item and every substitute hot</div><div class="date">deep contention</div></div><div class="lc" style="flex:1"><div class="txt">A nearby store serves it if the ETA holds, otherwise an instant in&#8209;session refund, never a silent short bag.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 34%"><div class="ship">A checkout node crashes</div><div class="date">failure</div></div><div class="lc" style="flex:1"><div class="txt">The event log and idempotency keys let it replay safely, and leased&#8209;but&#8209;unused units time out back to the pool.</div></div></div>
+    </div>
+  </div>
+
+  <div class="foot"><b>Note.</b> Quick&#8209;commerce platforms at Blinkit's scale already run this class of stack, Redis, an event log and demand forecasting. The budgets and thresholds are design targets for this proposal, not Blinkit&#8209;internal measurements, and they degrade, under the worst contention, to the same instant in&#8209;session refund rather than today's silent miss.</div>
+  <div class="pgno">06 / Under load</div>
+</section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px">Build reality</div>
+  <div class="fixhead" style="border-bottom-color:var(--ink)">
+    <div>
+      <h2>Will it break the stack, or the clock?</h2>
+      <div class="sub">the backend cost of Smart Swap, and why it adds no delivery time</div>
+    </div>
+    <div class="tag" style="background:var(--ink)">Engineering</div>
+  </div>
+  <div class="fixlead">The design keeps every expensive step <b>offline, on infrastructure Blinkit already runs</b>, and resolves each swap <b>before the rider is dispatched</b>. The live path is a lookup, not a computation, so the blink stays a blink. Numbers below are engineering design targets, not Blinkit&#8209;internal measurements.</div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Where the work runs</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card wash ecard">
+        <div class="eh n">Offline · precomputed</div>
+        <ul class="tick">
+          <li>A scheduled job builds a <b>substitution graph</b>: for every dark store and SKU, a ranked list of candidates that pass the rules (price at or below, rating at or above, same category and size, usually in stock).</li>
+          <li>It is a <b>derived table over data Blinkit already stores</b>: catalog, per&#8209;store inventory, price, ratings and reviews. It can live in the dbt&#8209;based warehouse Blinkit has blogged about.</li>
+          <li>Refreshed on a schedule and incrementally, in off&#8209;peak windows. It never touches the real&#8209;time serving tier.</li>
+        </ul>
+      </div>
+      <div class="col card green ecard">
+        <div class="eh g">Online · the hot path</div>
+        <ul class="tick g">
+          <li>At checkout, <b>one precomputed lookup</b> attaches the plan. There is <b>no live stock check</b>, so the cart&#8209;to&#8209;checkout flow stays exactly as fast as today.</li>
+          <li>At a stockout, the picker marks not&#8209;found; the system reads the plan, takes the top in&#8209;stock candidate, writes the swap, and fires one push.</li>
+          <li><b>No model inference on the live path</b>, and it only runs on the roughly one line in seventeen that misses.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Compute, database, and the delivery clock</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card wash ecard">
+        <div class="eh n">Compute and database load</div>
+        <ul class="tick">
+          <li><b>Per swap:</b> a few indexed reads, one or two writes, one notification. Decision target under <b>50 ms</b>.</li>
+          <li><b>Throughput:</b> only the ~5.6% of lines that miss, a fraction of order volume, so the live tier barely feels it.</li>
+          <li><b>Storage:</b> one derived candidates table (store x SKU x ranked list) and a small per&#8209;order plan field. No schema change to the hot inventory path.</li>
+          <li><b>Batch cost</b> grows with catalog and stores but is offline and incremental: only SKUs whose stock, price or rating moved get recomputed.</li>
+        </ul>
+      </div>
+      <div class="col card red ecard">
+        <div class="eh r">The timing risk, sorted</div>
+        <ul class="tick r">
+          <li><b>Risk:</b> a late decision reaches the rider late, or sends them with a short or wrong order, adding delivery time.</li>
+          <li>Precomputed and attached at checkout, so pick&#8209;time is a <b>lookup, not a search</b>. No decision delay at the moment of truth.</li>
+          <li>The swap runs when the picker marks not&#8209;found, <b>on the same shelf trip</b>, before packing closes and before rider handoff.</li>
+          <li><b>Hard cutoff at the dispatch lock:</b> if a swap cannot confirm before the rider is assigned, it falls back to an instant refund rather than hold the rider.</li>
+          <li><b>Net added delivery time: about zero.</b> The 60&#8209;second undo runs while the rider is en route and never holds dispatch.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="card green ecard" style="border-left:3px solid var(--green)">
+      <div class="eh g">It fits Blinkit's established compute, and stabilizes over time</div>
+      <p style="margin-bottom:3px"><b>It reuses what Blinkit already runs.</b> The costly part lives in the warehouse Blinkit already operates (dbt&#8209;based, and already home to ML features like Recipe Rover). The serving path is cheap lookups, so it fits inside existing capacity instead of adding a new real&#8209;time system.</p>
+      <p style="margin-bottom:3px"><b>It scales horizontally.</b> The candidate table partitions by dark store, refresh is parallel per store, and incremental cost tracks churn, not catalog size, so load grows with change, not with growth.</p>
+      <p><b>It stabilizes by stages,</b> so marginal compute falls as volume rises: nightly full build, then event&#8209;driven incremental updates, then top&#8209;N candidates cached in the picker service, then acceptance&#8209;weighted pruning fed by the learning loop.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The backend effort, precisely</span><span class="ln"></span></div>
+    <div class="ledger">
+      <div class="lhead">
+        <div class="lc" style="flex:0 0 30%">Component</div>
+        <div class="lc" style="flex:1">What to build, and where it hooks</div>
+      </div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Candidate builder</div><div class="date">offline · dbt</div></div><div class="lc" style="flex:1"><div class="txt">The rule engine and ranked table: price at or below, rating at or above, category and size match, availability.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Checkout hook</div><div class="date">cart service</div></div><div class="lc" style="flex:1"><div class="txt">Attach the substitution plan to the order in one lookup, and show it for the single approval.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Pick&#8209;time handler</div><div class="date">order mgmt · picker app</div></div><div class="lc" style="flex:1"><div class="txt">On not&#8209;found, resolve the plan, execute the swap, and emit the order and inventory events.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Notify and undo</div><div class="date">notifications</div></div><div class="lc" style="flex:1"><div class="txt">One push and a 60&#8209;second undo window held on a short&#8209;lived flag.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Rider manifest sync</div><div class="date">dispatch</div></div><div class="lc" style="flex:1"><div class="txt">Update the bag's lines before the dispatch lock, with the refund fallback past it.</div></div></div>
+      <div class="lrow"><div class="lc" style="flex:0 0 30%"><div class="ship">Learning loop</div><div class="date">offline</div></div><div class="lc" style="flex:1"><div class="txt">Log keep and undo, re&#8209;rank, and feed the result back into the candidate builder.</div></div></div>
+    </div>
+    <div class="effline"><b>Scope in one line:</b> roughly one batch model, three service hooks, one dispatch integration, and one feedback pipeline. Most of it is wiring systems Blinkit already runs, not building new real&#8209;time ML.</div>
+  </div>
+
+  <div class="foot"><b>Note.</b> Figures are engineering design targets for this proposal, not Blinkit&#8209;internal measurements. The architecture maps onto systems Blinkit already operates, a dbt&#8209;based data warehouse, dark&#8209;store&#8209;level inventory, the picker app and rider dispatch, which is why the added real&#8209;time load is small and the delivery clock is protected by the dispatch&#8209;lock fallback.</div>
+  <div class="pgno">07 / The build</div>
+</section>
+
+<!-- ================= PAGE 9 ================= -->
+<section class="page">
+  <div class="klabel" style="margin-bottom:9px;color:var(--green-ink)">Proof of work</div>
+  <div class="fixhead">
+    <div>
+      <h2>Where it earns its place</h2>
+      <div class="sub">the cases Smart Swap is built for, and the ones where refusing to swap is the feature</div>
+    </div>
+    <div class="tag">Use cases</div>
+  </div>
+  <div class="fixlead">Not every miss is equal. Smart Swap is sharpest exactly where the miss hurts most <b>and</b> a clean, equal&#8209;or&#8209;better substitute exists. Four cases where it earns its keep, and the line where it is right to stand down.</div>
+
+  <div style="margin-top:6px">
+    <div class="sec green"><span class="t">Where it excels</span><span class="ln"></span></div>
+    <div class="row2">
+      <div class="col card green ecard">
+        <div class="eh g">The evening staples run</div>
+        <p>Milk, bread, eggs, onions at 8pm, when a store is thinnest and the miss rate peaks. High substitutability and a same&#8209;price swap keep the <b>meal intact</b> instead of shorting the one ingredient it was for.</p>
+      </div>
+      <div class="col card green ecard">
+        <div class="eh g">The Diwali essentials surge</div>
+        <p>Ghee, paneer, a sweets base during a festival spike: exactly the <b>concurrency case</b>. The atomic reserve, the deep chain and nearby&#8209;store reach keep the order whole where today a line would quietly drop.</p>
+      </div>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <div class="col card green ecard">
+        <div class="eh g">The everyday brand swap</div>
+        <p>A soft drink or a pack of chips is out. An equal&#8209;or&#8209;better brand at the same price is a <b>non&#8209;event</b> the customer barely registers, turning a refund and a complaint into a shrug.</p>
+      </div>
+      <div class="col card green ecard">
+        <div class="eh g">The cart that only works whole</div>
+        <p>A recipe or a gift hamper fails if one item is missing. A rating&#8209;matched save <b>protects the purpose of the whole purchase</b>, which is where a dropped line does the most damage.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec red"><span class="t">Where it deliberately refuses</span><span class="ln"></span></div>
+    <div class="card red ecard" style="border-left:3px solid var(--clay)">
+      <div class="eh r">Standing down is the guardrail working</div>
+      <p>Prescription medicines, a specific infant formula, allergen or diet&#8209;sensitive items, a named brand the customer is loyal to: here Smart Swap <b>does not guess</b>. It fires the instant refund instead. Refusing to swap is the safety gate doing its job, not a gap in the design, and it is why the customer can trust the swaps that do fire.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">Prior art, and why ours is different</span><span class="ln"></span></div>
+    <div class="card wash ecard">
+      <div class="eh n">The idea is proven; the shape is not</div>
+      <p>Substitution is well established at grocery scale, Instacart, Tesco, Ocado and Amazon Fresh all do it. But those lean on a <b>slower, human&#8209;in&#8209;the&#8209;loop approval</b> that does not fit a ten&#8209;minute promise, and their most common complaint is a bad, un&#8209;consented sub. Smart Swap keeps the accepted idea, substitute with consent and easy reversal, and reshapes it for quick commerce: <b>pre&#8209;authorized, rating and diet gated, price&#8209;protected, resolved in&#8209;session, with an instant&#8209;refund floor.</b></p>
+    </div>
+  </div>
+
+  <div class="foot"><b>Note.</b> The use cases are illustrative scenarios for this proposal, and the prior&#8209;art references are general industry practice, not Blinkit&#8209;internal data. The guardrail that refuses unsafe swaps is what earns trust in the ones it does make.</div>
+  <div class="pgno">08 / Proof of work</div>
+</section>
+
+</body>
+</html>

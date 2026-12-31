@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Swap: System-Design Review</title>
+<style>
+  @font-face{font-family:'Fraunces';src:url('assets/Fraunces.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Inter';src:url('assets/Inter.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Inter';src:url('assets/Inter-Italic.ttf') format('truetype');font-weight:100 900;font-style:italic;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-Regular.ttf') format('truetype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-Medium.ttf') format('truetype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'Plex Mono';src:url('assets/PlexMono-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap;}
+
+  :root{
+    --ink:#1b1a16;--ink2:#504e47;--muted:#8c887e;
+    --line:#e7e3d8;--hair:#efece3;--paper:#fdfcf9;--wash:#f6f3ea;
+    --yellow:#f8cb46;--yellow-wash:#fdf4d4;--yellow-bd:#f0d98f;--yellow-ink:#8a6b05;
+    --clay:#b23f2b;--clay-wash:#faece7;--clay-bd:#ecccc3;--clay-ink:#7a2b1c;
+    --green:#1c7a3b;--green-wash:#eaf4ec;--green-bd:#c9e2cf;--green-ink:#155c2c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#cfccc1;}
+  body{font-family:'Inter',sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.4px;line-height:1.48;font-weight:400;-webkit-font-smoothing:antialiased;}
+  @page{ size:A4; margin:0; }
+  .page{width:210mm;background:var(--paper);margin:0 auto;padding:15mm 15mm 12mm 15mm;position:relative;break-before:page;}
+  .page:first-of-type{break-before:avoid;}
+  .card,.fstep,.mcell,.vq,.s4,.g3,.pt,.mock,.rollout,.verdict,.lrow,.lhead,.thesis,.metrics,.voice,.steps4,.grid3,.flow,.row2,.flaw,.fixlead{break-inside:avoid;}
+  .fixhead,.klabel,.mast,.sec,.toprule{break-after:avoid;}
+  .lhead{break-after:avoid;}
+  @media print{ html,body{background:#fff;} .page{margin:0;} }
+
+  .serif{font-family:'Fraunces',Georgia,serif;}
+  strong,b{font-weight:600;color:var(--ink);}
+  .klabel{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);}
+
+  .sec{display:flex;align-items:center;gap:8px;margin:0 0 7px;}
+  .sec .t{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink);white-space:nowrap;}
+  .sec .ln{height:1px;flex:1;background:var(--line);}
+  .sec.red .t{color:var(--clay);} .sec.green .t{color:var(--green);}
+
+  /* cards */
+  .card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;}
+  .card.red{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .card.green{background:var(--green-wash);border-color:var(--green-bd);}
+  .card.yellow{background:var(--yellow-wash);border-color:var(--yellow-bd);}
+  .card.wash{background:var(--wash);}
+  .lb3{border-left:3px solid var(--line);}
+  .lb3.red{border-left-color:var(--clay);}
+  .lb3.green{border-left-color:var(--green);}
+  .lb3.yellow{border-left-color:var(--yellow);}
+
+  ul.tick{list-style:none;}
+  ul.tick li{position:relative;padding-left:12px;margin-bottom:4px;color:var(--ink2);line-height:1.44;}
+  ul.tick li::before{content:"";position:absolute;left:0;top:5px;width:4px;height:4px;border-radius:50%;background:var(--muted);}
+  ul.tick.r li::before{background:var(--clay);}
+  ul.tick.g li::before{background:var(--green);}
+  ul.tick li b{color:var(--ink);font-weight:600;}
+
+  /* masthead */
+  .mast{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  .brandrow{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+  .brandrow img{width:29px;height:29px;border-radius:7px;display:block;}
+  .brandrow .k{font-family:'Plex Mono',monospace;font-size:7.2px;font-weight:500;letter-spacing:.19em;text-transform:uppercase;color:var(--muted);line-height:1.5;}
+  h1.title{font-family:'Fraunces',serif;font-weight:600;font-size:29px;line-height:1.02;letter-spacing:-.015em;font-variation-settings:"opsz" 140;color:var(--ink);}
+  .subtitle{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:13px;color:var(--ink2);margin-top:5px;font-variation-settings:"opsz" 40;}
+  .mast .meta{text-align:right;font-family:'Plex Mono',monospace;font-size:7.4px;color:var(--muted);line-height:1.8;white-space:nowrap;padding-top:2px;}
+  .mast .meta .nm{color:var(--ink);font-weight:600;font-size:8.4px;}
+  .toprule{height:2px;background:var(--ink);margin:10px 0 0;}
+
+  /* thesis */
+  .thesis{display:flex;gap:13px;margin-top:11px;align-items:stretch;}
+  .thesis .side{width:96px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;}
+  .thesis .side .lab{font-family:'Plex Mono',monospace;font-size:7.3px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--yellow-ink);}
+  .status{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-family:'Plex Mono',monospace;font-size:6.8px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--clay);background:#fff;border:1px solid var(--clay-bd);border-radius:4px;padding:3px 6px;width:fit-content;}
+  .status .d{width:5px;height:5px;border-radius:50%;background:var(--clay);}
+  .thesis .body{flex:1;}
+  .thesis p{font-size:10.6px;line-height:1.5;color:var(--ink2);}
+  .thesis p .lead-in{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);font-size:11px;}
+
+  /* flow */
+  .flow{display:flex;gap:6px;margin-top:5px;}
+  .fstep{flex:1;border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:8px 6px 7px;position:relative;}
+  .fstep .n{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;color:var(--muted);}
+  .fstep svg{width:16px;height:16px;display:block;margin:5px 0 5px;stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .fstep .lb{font-size:8.2px;font-weight:600;color:var(--ink);line-height:1.2;}
+  .fstep.flag{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .fstep.flag svg{stroke:var(--clay);} .fstep.flag .lb{color:var(--clay);}
+  .fstep .mk{font-family:'Plex Mono',monospace;font-size:6px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--clay);margin-top:4px;line-height:1.3;}
+  .flownote{display:flex;justify-content:space-between;margin-top:5px;font-size:7.9px;color:var(--muted);}
+  .flownote b{color:var(--ink2);font-weight:600;}
+
+  /* contrast + flaw */
+  .row2{display:flex;gap:10px;margin-top:3px;}
+  .row2 .col{flex:1;}
+  .ch{font-size:9.2px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .ch .pin{font-family:'Plex Mono',monospace;font-size:9px;font-weight:700;}
+  .ch.red .pin{color:var(--clay);} .ch.green .pin{color:var(--green);}
+  .ch.red{color:var(--clay-ink);} .ch.green{color:var(--green-ink);}
+
+  .flaw{display:flex;gap:10px;margin-top:3px;}
+  .flaw .pts{flex:1.12;}
+  .pt{display:flex;gap:9px;margin-bottom:7px;}
+  .pt .num{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--yellow-ink);line-height:1;width:16px;flex-shrink:0;font-variation-settings:"opsz" 40;}
+  .pt p{font-size:8.9px;line-height:1.44;color:var(--ink2);}
+  .pt p b{color:var(--ink);}
+  .aside{flex:.92;}
+  .aside .h{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-bottom:6px;}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:3px;}
+  .mcell{border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:8px 9px;}
+  .mcell.bad{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .mcell .v{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--ink);line-height:1;font-variation-settings:"opsz" 80;}
+  .mcell.bad .v{color:var(--clay);}
+  .mcell .l{font-size:7.8px;color:var(--ink2);margin-top:5px;line-height:1.32;font-weight:500;}
+  .mcell .s{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+  /* voice */
+  .voice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:3px;}
+  .vq{border:1px solid var(--clay-bd);background:var(--clay-wash);border-left:3px solid var(--clay);border-radius:8px;padding:8px 9px;}
+  .vq .q{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:9.2px;color:var(--ink);line-height:1.4;font-variation-settings:"opsz" 30;}
+  .vq .a{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--clay-ink);margin-top:5px;}
+  .vnote{font-size:7.9px;color:var(--ink2);margin-top:7px;line-height:1.46;}
+  .vnote b{color:var(--ink);font-weight:600;}
+
+  .foot{margin-top:16px;padding-top:7px;border-top:1px solid var(--line);font-family:'Plex Mono',monospace;font-size:6.5px;color:var(--muted);line-height:1.55;}
+  .foot b{color:var(--ink2);font-weight:600;}
+  .pgno{margin-top:9px;text-align:right;font-family:'Plex Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.08em;}
+
+  /* page 2 */
+  .fixhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--green);padding-bottom:9px;}
+  .fixhead h2{font-family:'Fraunces',serif;font-weight:600;font-size:25px;letter-spacing:-.015em;color:var(--ink);line-height:1;font-variation-settings:"opsz" 120;}
+  .fixhead .sub{font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:10.5px;color:var(--ink2);margin-top:5px;font-variation-settings:"opsz" 30;}
+  .fixhead .tag{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#fff;background:var(--green);padding:4px 9px;border-radius:5px;white-space:nowrap;}
+  .fixlead{font-size:9.6px;color:var(--ink2);margin-top:10px;line-height:1.5;}
+  .fixlead b{color:var(--ink);font-weight:600;}
+
+  .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px;}
+  .s4{border:1px solid var(--green-bd);border-top:3px solid var(--green);border-radius:8px;background:var(--green-wash);padding:9px;}
+  .s4 svg{width:16px;height:16px;stroke:var(--green);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px;}
+  .s4 .k{font-family:'Plex Mono',monospace;font-size:6.6px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--green-ink);}
+  .s4 h4{font-size:9px;font-weight:600;margin:3px 0 3px;}
+  .s4 p{font-size:8.2px;color:var(--ink2);line-height:1.42;}
+
+  .mock{display:flex;gap:13px;align-items:center;margin-top:11px;border:1px solid var(--line);border-radius:10px;background:var(--wash);padding:11px 13px;}
+  .phone{width:136px;flex-shrink:0;border:1.5px solid var(--ink);border-radius:13px;padding:9px;background:#fff;}
+  .phone .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+  .phone .ph .bk{font-family:'Fraunces',serif;font-weight:600;font-size:9px;}
+  .phone .ph .bk i{color:var(--green);font-style:normal;}
+  .phone .ph .live{font-family:'Plex Mono',monospace;font-size:6px;color:var(--green);display:flex;align-items:center;gap:3px;}
+  .phone .ph .live::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);display:inline-block;}
+  .card-sw{border:1px solid var(--clay-bd);border-radius:8px;padding:8px;background:var(--clay-wash);}
+  .card-sw .oos{font-size:7.5px;color:var(--muted);}
+  .card-sw .oos .tag{font-family:'Plex Mono',monospace;font-size:5.8px;color:var(--clay);text-transform:uppercase;letter-spacing:.05em;}
+  .card-sw .to{font-family:'Plex Mono',monospace;font-size:6.2px;color:var(--green);margin:5px 0 2px;letter-spacing:.03em;}
+  .card-sw .new{font-size:8.3px;font-weight:600;color:var(--ink);}
+  .card-sw .rate{display:flex;align-items:center;gap:3px;font-family:'Plex Mono',monospace;font-size:6.3px;font-weight:600;color:var(--green-ink);margin-top:4px;}
+  .card-sw .rate svg{width:8px;height:8px;fill:var(--green);stroke:none;}
+  .card-sw .pp{font-size:6.9px;color:var(--green);font-weight:600;margin-top:3px;}
+  .phone .btns{display:flex;gap:6px;margin-top:8px;}
+  .phone .btn{flex:1;text-align:center;font-size:7.5px;font-weight:600;padding:5px 0;border-radius:7px;}
+  .btn.keep{background:var(--yellow);color:#4a3a06;}
+  .btn.undo{background:#fff;border:1px solid var(--line);color:var(--ink2);}
+  .mock .mt{flex:1;}
+  .mock .mt h4{font-family:'Fraunces',serif;font-weight:600;font-size:10.5px;margin-bottom:6px;color:var(--ink);line-height:1.2;font-variation-settings:"opsz" 40;}
+  .mock .mt li{font-size:8.5px;}
+
+  .grid3{display:grid;grid-template-columns:1fr .82fr 1fr;gap:9px;margin-top:11px;}
+  .g3{border-radius:8px;padding:9px 10px;border:1px solid var(--line);}
+  .g3.why{background:var(--green-wash);border-color:var(--green-bd);}
+  .g3.kpis{background:var(--wash);}
+  .g3.risk{background:var(--clay-wash);border-color:var(--clay-bd);}
+  .g3 h3{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px;}
+  .g3.why h3{color:var(--green-ink);} .g3.risk h3{color:var(--clay);} .g3.kpis h3{color:var(--ink);}
+  .g3 p{font-size:8.4px;color:var(--ink2);line-height:1.42;margin-bottom:6px;}
+  .g3 p b{color:var(--ink);font-weight:600;}
+  .kpi{list-style:none;}
+  .kpi li{display:flex;justify-content:space-between;gap:8px;font-size:8.2px;color:var(--ink2);padding:3px 0;border-bottom:1px solid var(--hair);}
+  .kpi li:last-child{border-bottom:0;}
+  .kpi li .d{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;white-space:nowrap;}
+  .kpi li .d.up{color:var(--green);} .kpi li .d.dn{color:var(--clay);}
+
+  .rollout{margin-top:11px;background:var(--green-wash);border:1px solid var(--green-bd);border-left:3px solid var(--green);border-radius:8px;padding:10px 12px;}
+  .rollout .h{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--green-ink);margin-bottom:5px;}
+  .rollout p{font-size:8.8px;color:var(--ink2);line-height:1.48;}
+  .rollout p b{color:var(--ink);font-weight:600;}
+
+  /* page 3 ledger */
+  .ledger{margin-top:11px;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .lhead,.lrow{display:flex;}
+  .lhead{background:var(--ink);}
+  .lrow{border-top:1px solid var(--line);}
+  .lc{padding:9px 11px;border-right:1px solid var(--hair);}
+  .lc:last-child{border-right:0;}
+  .col-a{flex:0 0 22%;} .col-b{flex:0 0 20%;} .col-c{flex:0 0 35%;} .col-d{flex:1;}
+  .lhead .lc{font-family:'Plex Mono',monospace;font-size:6.7px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#d8d4c7;border-right-color:#3a382f;padding-top:8px;padding-bottom:8px;}
+  .lhead .col-c{color:var(--yellow);}
+  .lrow .col-c{background:var(--clay-wash);}
+  .lc .ship{font-size:9px;font-weight:600;color:var(--ink);line-height:1.26;}
+  .lc .date{font-family:'Plex Mono',monospace;font-size:6.4px;color:var(--muted);margin-top:4px;}
+  .lc .txt{font-size:8px;color:var(--ink2);line-height:1.42;}
+  .col-c .txt{color:var(--clay-ink);}
+  .lc .proof{font-family:'Plex Mono',monospace;font-size:6.5px;color:var(--muted);line-height:1.58;}
+  .lc .proof b{color:var(--clay);font-weight:600;}
+
+  .verdict{margin-top:12px;display:flex;gap:13px;align-items:flex-start;background:var(--ink);border-radius:9px;padding:13px 15px;}
+  .verdict .vk{font-family:'Plex Mono',monospace;font-size:7.1px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--yellow);white-space:nowrap;padding-top:3px;}
+  .verdict p{font-size:9.8px;line-height:1.5;color:#e9e7df;}
+  .verdict p b{color:#fff;font-weight:600;}
+  .verdict p .fix{color:#7fe0a0;font-weight:600;}
+  .readcols{display:flex;gap:10px;margin-top:3px;}
+  .readcols .card{flex:1;}
+  .readcols p{font-size:8.4px;color:var(--ink2);line-height:1.48;}
+
+  /* page 4 engineering */
+  .eh{font-family:'Plex Mono',monospace;font-size:7px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+  .eh.g{color:var(--green-ink);} .eh.r{color:var(--clay);} .eh.n{color:var(--ink);}
+  .ecard ul.tick li{font-size:8.2px;line-height:1.4;margin-bottom:4px;}
+  .ecard p{font-size:8.2px;color:var(--ink2);line-height:1.44;}
+  .ecard p b,.ecard li b{color:var(--ink);font-weight:600;}
+  .effline{font-size:8.4px;color:var(--ink2);margin-top:7px;line-height:1.45;}
+  .effline b{color:var(--ink);font-weight:600;}
+
+  /* ===== readability pass: larger type, more air, mobile-friendlier ===== */
+  body{font-size:11px;line-height:1.5;}
+  .klabel{font-size:8.6px;} .sec .t{font-size:8.6px;}
+  h1.title{font-size:31px;} .subtitle{font-size:14px;}
+  .mast .meta{font-size:8.4px;} .mast .meta .nm{font-size:9.6px;}
+  .thesis p{font-size:12px;} .thesis p .lead-in{font-size:12.5px;} .status{font-size:7.8px;}
+  .fstep .n{font-size:8px;} .fstep .lb{font-size:9.4px;} .fstep .mk{font-size:6.8px;} .flownote{font-size:9px;}
+  .ch{font-size:10.5px;} .ch .pin{font-size:10px;}
+  .pt .num{font-size:17px;} .pt p{font-size:10.4px;} .aside .h{font-size:8.2px;}
+  ul.tick li{font-size:10.4px;line-height:1.46;}
+  .mcell .v{font-size:21px;} .mcell .l{font-size:9px;} .mcell .s{font-size:7.4px;}
+  .vq .q{font-size:10.6px;} .vq .a{font-size:7.4px;} .vnote{font-size:9px;}
+  .foot{font-size:8px;} .pgno{font-size:8px;}
+  .fixhead h2{font-size:27px;} .fixhead .sub{font-size:11.6px;} .fixhead .tag{font-size:7.8px;}
+  .fixlead{font-size:11.4px;line-height:1.56;}
+  .s4 .k{font-size:7.6px;} .s4 h4{font-size:10.2px;} .s4 p{font-size:9.6px;}
+  .mock .mt h4{font-size:12px;} .mock .mt li{font-size:10px;}
+  .phone .ph .bk{font-size:10px;} .card-sw .new{font-size:9.2px;} .card-sw .oos{font-size:8.2px;} .phone .btn{font-size:8.4px;}
+  .g3 h3{font-size:8.2px;} .g3 p{font-size:9.8px;} .kpi li{font-size:9.4px;} .kpi li .d{font-size:8px;}
+  .rollout .h{font-size:8.2px;} .rollout p{font-size:10px;}
+  .lhead .lc{font-size:7.8px;} .lc .ship{font-size:10px;} .lc .date{font-size:7.4px;} .lc .txt{font-size:9.6px;} .lc .proof{font-size:7.6px;}
+  .verdict .vk{font-size:8.2px;} .verdict p{font-size:11px;}
+  .readcols p{font-size:9.8px;}
+  .eh{font-size:8.2px;} .ecard ul.tick li{font-size:9.8px;} .ecard p{font-size:9.8px;} .effline{font-size:9.8px;}
+  .sec{margin-bottom:9px;}
+  /* density pass: keep per-part page starts, pack the content tighter */
+  .page{padding:12mm 14mm 9mm 14mm;}
+  .foot{margin-top:9px;}
+  .card{padding:7px 10px;}
+  .sec{margin-bottom:5px;}
+  .fixlead{margin-top:8px;line-height:1.38;}
+  ul.tick li{line-height:1.32;margin-bottom:2px;}
+  .lc{padding:4px 9px;}
+  .ecard p{margin-bottom:2px;line-height:1.34;}
+  .ecard ul.tick li{line-height:1.3;}
+  .card{padding:6px 9px;}
+  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2{margin-top:9px;}
+  /* keep body type big; reclaim a sliver from the oversized headline and rhythm so dense parts fit one page */
+  .foot,.pgno{break-before:avoid;}
+  .foot,.pgno{break-inside:avoid;}
+  .fixhead h2{font-size:23px;}
+  .foot{margin-top:6px;padding-top:4px;}
+  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2,.flow,.metrics,.voice{margin-top:7px;}
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="mast">
+    <div>
+      <div class="brandrow">
+        <img src="assets/blinkit-logo.png" alt="Blinkit">
+        <div class="k">System&#8209;design review<br>Smart Swap &middot; internal log</div>
+      </div>
+      <h1 class="title">Design Review Log</h1>
+      <div class="subtitle">the system&#8209;design questions we grilled, cleared and fixed</div>
+    </div>
+    <div class="meta">
+      <div class="nm">Tanishq Choudhury</div>
+      Smart Swap &middot; Blinkit<br>December 2026<br>Stress&#8209;test record
+    </div>
+  </div>
+  <div class="toprule"></div>
+
+  <div class="fixlead" style="margin-top:12px">Smart Swap was put through a relentless design interview, the <b>grill&#8209;me</b> method, and the concurrency edge cases were worked separately. This is the record to keep beside the teardown: every hard question, where it landed, and the fix it forced. The teardown itself already reflects these fixes.</div>
+
+  <div style="margin-top:15px">
+    <div class="sec red"><span class="t">Grilled &middot; the eight that drew blood</span><span class="ln"></span></div>
+    <div class="ledger">
+      <div class="lhead">
+        <div class="lc" style="flex:0 0 27%">The question</div>
+        <div class="lc" style="flex:1">Where it landed, and what it changed</div>
+        <div class="lc" style="flex:0 0 13%">Status</div>
+      </div>
+      <div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Most misses may not be substitutable at all</div></div><div class="lc" style="flex:1"><div class="txt">Converts only the substitutable share, staples and packaged goods. The rest still gets an <b>instant in&#8209;session refund</b>, not a silent 3 to 5 day one.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Scoped</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Who eats the price delta, at festival scale?</div></div><div class="lc" style="flex:1"><div class="txt">The ranker picks the <b>smallest delta that clears the bar</b>, capped per line and per user, and weighed against the real cost of a refund plus a support contact plus churn.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">A wrong swap can be unsafe, not just annoying</div></div><div class="lc" style="flex:1"><div class="txt"><b>Hard gates above the rating rank:</b> veg or non&#8209;veg must match, allergens compatible, price per unit, exact category. Anything looser refunds instead of guessing.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Auto&#8209;substitution without real consent</div></div><div class="lc" style="flex:1"><div class="txt">Explicit <b>per&#8209;category opt&#8209;in</b> set once, every swap shown and reversible in&#8209;session, and returnable after delivery.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Holding backups in a rush starves the pool</div></div><div class="lc" style="flex:1"><div class="txt">Holds are last&#8209;resort, a <b>single candidate, short TTL, capped by a per&#8209;SKU budget</b>, so one order never cascades into stocking out the backup.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Latency could make the app lag</div></div><div class="lc" style="flex:1"><div class="txt">The substitution path is <b>non&#8209;blocking</b>: it resolves within a hard deadline or checkout proceeds and the swap settles asynchronously before the pick.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">A mid&#8209;pick detour adds delivery time</div></div><div class="lc" style="flex:1"><div class="txt">The ranker is <b>pick&#8209;path aware</b> and resolves before the pick list is finalized, with the dispatch&#8209;lock refund past the cutoff.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Proof it works, not just that people don't undo</div></div><div class="lc" style="flex:1"><div class="txt">Guardrail metrics: <b>return rate on swaps, complaint rate, repeat purchase</b>, measured against a hold&#8209;out, with a kill&#8209;switch.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Fixed</div></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:15px">
+    <div class="sec"><span class="t">Concurrency and edge cases &middot; cleared</span><span class="ln"></span></div>
+    <div class="ledger">
+      <div class="lhead">
+        <div class="lc" style="flex:0 0 27%">The case</div>
+        <div class="lc" style="flex:1">How it resolves</div>
+        <div class="lc" style="flex:0 0 13%">Status</div>
+      </div>
+      <div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Two carts, one unit</div></div><div class="lc" style="flex:1"><div class="txt">Atomic Redis decrement: one winner, the other gets the substitute; an idempotency key stops a double&#8209;decrement.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">A thousand to ten in seconds (festival)</div></div><div class="lc" style="flex:1"><div class="txt">Sharded counters and per&#8209;node leases absorb the write storm. No oversell, and checkout stays fast.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Reserved, then abandoned</div></div><div class="lc" style="flex:1"><div class="txt">The short&#8209;TTL hold expires and the unit returns to the sellable pool.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">The backup also runs out</div></div><div class="lc" style="flex:1"><div class="txt">A ranked B, C, D chain, then nearby&#8209;store reach, then an instant refund floor.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Count says one, shelf is empty</div></div><div class="lc" style="flex:1"><div class="txt">The pick emits a miss, a correction event fixes the counter, and the line falls to the chain.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">Checkout must stay a blink</div></div><div class="lc" style="flex:1"><div class="txt">The hot path is a few in&#8209;memory ops, no DB joins or model inference; reserve under about 10 ms at p99.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div><div class="lrow"><div class="lc" style="flex:0 0 27%"><div class="ship">A checkout node crashes mid&#8209;order</div></div><div class="lc" style="flex:1"><div class="txt">The event log and idempotency keys replay safely; leased&#8209;but&#8209;unused units time out back to the pool.</div></div><div class="lc" style="flex:0 0 13%"><div class="txt" style="color:var(--green);font-weight:600">Cleared</div></div></div>
+    </div>
+  </div>
+
+  <div class="foot"><b>Method.</b> Stress&#8209;tested with the grill&#8209;me skill by Matt Pocock (github.com/mattpocock/skills, MIT), a relentless interview that maps a design as a decision tree and questions every open branch. Every fix above is reflected in the teardown. Figures are engineering design targets, not Blinkit&#8209;internal measurements.</div>
+  <div class="pgno">Design review &middot; Smart Swap</div>
+</section>
+</body>
+</html>

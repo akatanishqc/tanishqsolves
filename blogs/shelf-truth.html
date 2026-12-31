@@ -136,7 +136,9 @@
   .tile .note b{color:var(--red-ink)}
 
   /* order-flow cold open (chapter 1) */
-  .order-grid{display:grid;grid-template-columns:290px 1fr;gap:30px;align-items:start}
+  .order-grid{display:grid;grid-template-columns:290px 1fr;gap:30px;align-items:stretch}
+  .order-grid .tile{display:flex;flex-direction:column}
+  .order-grid .tile .note{margin-top:auto;padding-top:11px}
   .cartbox{border:1px dashed var(--line2);border-radius:13px;padding:15px 16px;background:var(--cream);font-size:14px;color:var(--muted);min-height:54px;display:flex;align-items:center}
   .cartbox.has{border-style:solid;color:var(--ink2);background:#fff}
   .cartrow{display:flex;justify-content:space-between;align-items:center;font-weight:700;width:100%;font-family:var(--disp)}
@@ -229,7 +231,7 @@
 
   /* ========== smart swap phone ========== */
   .swapwrap{display:grid;grid-template-columns:300px 1fr;gap:38px;align-items:start}
-  .phone{border:2px solid var(--ink);border-radius:30px;background:#fff;padding:14px;box-shadow:var(--shadow)}
+  .phone{border:2px solid var(--ink);border-radius:30px;background:#fff;padding:14px;box-shadow:var(--shadow);min-height:520px;max-width:300px;margin-left:auto;margin-right:auto}
   .phone .notch{width:46px;height:5px;border-radius:999px;background:#e5ddc9;margin:2px auto 12px}
   .phone .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .phone .bk{font-family:var(--disp);font-weight:800;font-size:17px}
@@ -260,7 +262,7 @@
   .ring circle{fill:none;stroke-width:3}
   .ring .bg{stroke:var(--line2)}
   .ring .fg{stroke:var(--green);stroke-linecap:round;stroke-dasharray:47.1;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%}
-  .phone-msg{margin-top:11px;font-size:12px;color:var(--muted);text-align:center;line-height:1.4;min-height:30px}
+  .phone-msg{margin-top:13px;font-size:12px;color:var(--muted);text-align:center;line-height:1.4;min-height:44px}
   .phone-msg b{color:var(--green-deep)}
 
   .chips{display:flex;flex-wrap:wrap;gap:9px}

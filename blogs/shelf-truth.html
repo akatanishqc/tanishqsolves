@@ -172,6 +172,7 @@
   .flowing .plink.on i{animation:flow 1.4s linear infinite}
   .plink.dead{background:#eadfce}
   @keyframes flow{0%{left:-8px;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:30px;opacity:0}}
+  @keyframes flowv{0%{top:-8px;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:30px;opacity:0}}
   .readout{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--yellow-deep);border-radius:12px;background:var(--cream);padding:15px 17px;min-height:70px}
   .readout .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
   .readout .v{font-size:15px;color:var(--ink2);line-height:1.5}.readout .v b{color:var(--ink)}
@@ -648,8 +649,12 @@
   @media (max-width:560px){
     .takeaway{flex-direction:column;gap:7px}
     .takeaway .tk{padding-top:0}
-    .pipe .plink{display:none}
-    .pipe{gap:14px 16px}
+    /* pipeline stacks vertically so the flow lines run down between the icons */
+    .pipe{flex-direction:column;align-items:center;gap:0}
+    .pnode{flex:0 0 auto;min-width:0}
+    .plink{flex:0 0 30px;width:3px;height:30px;margin-top:0}
+    .plink i{top:-8px;left:-1.5px;width:6px;height:8px}
+    .flowing .plink.on i{animation:flowv 1.4s linear infinite}
     footer .by{text-align:left}
     footer .top{gap:20px}
   }

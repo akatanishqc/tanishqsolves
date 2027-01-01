@@ -221,49 +221,76 @@
   .effline{font-size:8.4px;color:var(--ink2);margin-top:7px;line-height:1.45;}
   .effline b{color:var(--ink);font-weight:600;}
 
-  /* ===== readability pass: larger type, more air, mobile-friendlier ===== */
+  /* ===================================================================
+     DESIGN SYSTEM v2
+     Reading flow for a Blinkit tech reader: a deliberate, varied type
+     scale, and full-bleed A4 pages whose bodies distribute to fill the
+     sheet (no long white tails, no phantom overflow pages).
+     =================================================================== */
+
+  /* --- type scale: confident hierarchy, clearly stepped sizes --- */
   body{font-size:11px;line-height:1.5;}
-  .klabel{font-size:8.6px;} .sec .t{font-size:8.6px;}
-  h1.title{font-size:31px;} .subtitle{font-size:14px;}
-  .mast .meta{font-size:8.4px;} .mast .meta .nm{font-size:9.6px;}
-  .thesis p{font-size:12px;} .thesis p .lead-in{font-size:12.5px;} .status{font-size:7.8px;}
-  .fstep .n{font-size:8px;} .fstep .lb{font-size:9.4px;} .fstep .mk{font-size:6.8px;} .flownote{font-size:9px;}
-  .ch{font-size:10.5px;} .ch .pin{font-size:10px;}
-  .pt .num{font-size:17px;} .pt p{font-size:10.4px;} .aside .h{font-size:8.2px;}
-  ul.tick li{font-size:10.4px;line-height:1.46;}
-  .mcell .v{font-size:21px;} .mcell .l{font-size:9px;} .mcell .s{font-size:7.4px;}
-  .vq .q{font-size:10.6px;} .vq .a{font-size:7.4px;} .vnote{font-size:9px;}
-  .foot{font-size:8px;} .pgno{font-size:8px;}
-  .fixhead h2{font-size:27px;} .fixhead .sub{font-size:11.6px;} .fixhead .tag{font-size:7.8px;}
-  .fixlead{font-size:11.4px;line-height:1.56;}
-  .s4 .k{font-size:7.6px;} .s4 h4{font-size:10.2px;} .s4 p{font-size:9.6px;}
-  .mock .mt h4{font-size:12px;} .mock .mt li{font-size:10px;}
-  .phone .ph .bk{font-size:10px;} .card-sw .new{font-size:9.2px;} .card-sw .oos{font-size:8.2px;} .phone .btn{font-size:8.4px;}
-  .g3 h3{font-size:8.2px;} .g3 p{font-size:9.8px;} .kpi li{font-size:9.4px;} .kpi li .d{font-size:8px;}
-  .rollout .h{font-size:8.2px;} .rollout p{font-size:10px;}
-  .lhead .lc{font-size:7.8px;} .lc .ship{font-size:10px;} .lc .date{font-size:7.4px;} .lc .txt{font-size:9.6px;} .lc .proof{font-size:7.6px;}
-  .verdict .vk{font-size:8.2px;} .verdict p{font-size:11px;}
-  .readcols p{font-size:9.8px;}
-  .eh{font-size:8.2px;} .ecard ul.tick li{font-size:9.8px;} .ecard p{font-size:9.8px;} .effline{font-size:9.8px;}
-  .sec{margin-bottom:9px;}
-  /* density pass: keep per-part page starts, pack the content tighter */
-  .page{padding:12mm 14mm 9mm 14mm;}
-  .foot{margin-top:9px;}
-  .card{padding:7px 10px;}
-  .sec{margin-bottom:5px;}
-  .fixlead{margin-top:8px;line-height:1.38;}
-  ul.tick li{line-height:1.32;margin-bottom:2px;}
-  .lc{padding:4px 9px;}
-  .ecard p{margin-bottom:2px;line-height:1.34;}
-  .ecard ul.tick li{line-height:1.3;}
-  .card{padding:6px 9px;}
-  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2{margin-top:9px;}
-  /* keep body type big; reclaim a sliver from the oversized headline and rhythm so dense parts fit one page */
-  .foot,.pgno{break-before:avoid;}
-  .foot,.pgno{break-inside:avoid;}
-  .fixhead h2{font-size:23px;}
-  .foot{margin-top:6px;padding-top:4px;}
-  .thesis,.steps4,.mock,.grid3,.rollout,.ledger,.row2,.flow,.metrics,.voice{margin-top:7px;}
+  .klabel{font-size:8.4px;letter-spacing:.2em;}
+  .sec{margin-bottom:7px;} .sec .t{font-size:8.8px;}
+  h1.title{font-size:34px;letter-spacing:-.022em;}
+  .subtitle{font-size:14.5px;}
+  .mast .meta{font-size:8.4px;} .mast .meta .nm{font-size:9.8px;}
+  .thesis p{font-size:12.4px;line-height:1.52;} .thesis p .lead-in{font-size:13px;} .status{font-size:7.8px;}
+  .fstep .n{font-size:8px;} .fstep .lb{font-size:9.6px;} .fstep .mk{font-size:6.9px;} .flownote{font-size:9.2px;}
+  .ch{font-size:10.6px;} .ch .pin{font-size:10px;}
+  .pt .num{font-size:18px;} .pt p{font-size:10.6px;} .aside .h{font-size:8.2px;}
+  ul.tick li{font-size:10.5px;line-height:1.45;margin-bottom:3px;}
+  .mcell .v{font-size:22px;} .mcell .l{font-size:9.2px;} .mcell .s{font-size:7.4px;}
+  .vq .q{font-size:10.8px;} .vq .a{font-size:7.4px;} .vnote{font-size:9.2px;}
+  .foot{font-size:8px;line-height:1.5;} .pgno{font-size:8.4px;}
+  .fixhead h2{font-size:26px;letter-spacing:-.02em;} .fixhead .sub{font-size:12px;} .fixhead .tag{font-size:7.8px;}
+  .fixlead{font-size:11.6px;line-height:1.52;margin-top:9px;}
+  .s4 .k{font-size:7.6px;} .s4 h4{font-size:10.4px;} .s4 p{font-size:9.8px;}
+  .mock .mt h4{font-size:12.4px;} .mock .mt li{font-size:10.2px;}
+  .phone .ph .bk{font-size:10px;} .card-sw .new{font-size:9.4px;} .card-sw .oos{font-size:8.4px;} .phone .btn{font-size:8.6px;}
+  .g3 h3{font-size:8.2px;} .g3 p{font-size:10px;} .kpi li{font-size:9.6px;} .kpi li .d{font-size:8px;}
+  .rollout .h{font-size:8.2px;} .rollout p{font-size:10.2px;}
+  .lhead .lc{font-size:7.8px;} .lc .ship{font-size:10.2px;} .lc .date{font-size:7.4px;} .lc .txt{font-size:9.8px;} .lc .proof{font-size:7.6px;}
+  .verdict .vk{font-size:8.2px;} .verdict p{font-size:11.2px;}
+  .readcols p{font-size:10px;}
+  .eh{font-size:8.2px;} .ecard ul.tick li{font-size:10px;} .ecard p{font-size:10px;} .effline{font-size:10px;}
+  .card{padding:8px 11px;}
+  .lc{padding:5px 10px;}
+  /* dense mode for the one genuinely content-heavy page (the build) */
+  .dense .fixhead h2{font-size:23px;}
+  .dense .fixlead{margin-top:7px;line-height:1.45;}
+  .dense .lc{padding:4px 9px;}
+  .dense .card{padding:6px 10px;}
+  .dense .ecard p{line-height:1.38;}
+  .dense .sec{margin-bottom:4px;}
+  .dense ul.tick li{margin-bottom:2px;line-height:1.38;}
+  /* looser mode for the two lightest pages, so content grows into the sheet */
+  .loose .card{padding:13px 14px;}
+  .loose .ecard p{line-height:1.6;}
+  .loose ul.tick li{line-height:1.56;margin-bottom:6px;}
+  .loose .syslog{line-height:2.2;padding:13px 14px;}
+  .loose .sec{margin-bottom:12px;}
+  .loose .eh{margin-bottom:9px;}
+  .loose .fixlead{margin-top:11px;line-height:1.62;}
+  .loose .row2{gap:14px;}
+
+  /* --- quirk layer: dry, Blinkit-yellow asides; never clowny --- */
+  .kick{font-family:'Plex Mono',monospace;font-size:8px;font-weight:600;letter-spacing:.04em;color:var(--yellow-ink);background:var(--yellow-wash);border:1px solid var(--yellow-bd);border-radius:5px;padding:3px 8px;display:inline-flex;align-items:center;gap:6px;}
+  .kick::before{content:"//";font-weight:700;color:var(--yellow-ink);opacity:.6;}
+  .syslog{font-family:'Plex Mono',monospace;font-size:8.2px;line-height:1.6;color:var(--ink2);background:var(--wash);border-left:3px solid var(--yellow);border-radius:0 7px 7px 0;padding:8px 11px;}
+  .syslog b{color:var(--ink);font-weight:600;} .syslog .c{color:var(--muted);}
+
+  /* --- full-bleed A4 page; the body flexes to fill the sheet --- */
+  .page{height:297mm;display:flex;flex-direction:column;overflow:hidden;padding:13mm 14mm 10mm;margin:0 auto 7mm;break-before:page;}
+  .page:first-of-type{break-before:avoid;}
+  .pbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;}
+  .pbody > *{margin-top:0 !important;}
+  .foot{margin-top:11px;padding-top:7px;}
+  .foot,.pgno{break-before:avoid;break-inside:avoid;}
+  @media print{ html,body{background:#fff;} .page{margin:0;} }
+
+  /* authenticity watermark: faint diagonal ownership mark, every page */
+  .page::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27330%27%20height%3D%27216%27%3E%3Ctext%20x%3D%278%27%20y%3D%27150%27%20font-family%3D%27monospace%27%20font-size%3D%2713%27%20letter-spacing%3D%271%27%20fill%3D%27%2523b23f2b%27%20fill-opacity%3D%270.06%27%20transform%3D%27rotate%28-28%20165%20108%29%27%3Etanishqsolves.me%3C%2Ftext%3E%3C%2Fsvg%3E");background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 </style>
 </head>
 <body>
@@ -285,6 +312,7 @@
     </div>
   </div>
   <div class="toprule"></div>
+  <div class="pbody">
 
   <div class="thesis">
     <div class="card yellow lb3 yellow side">
@@ -373,6 +401,7 @@
     <div class="vnote">Paraphrased from public complaints and consumer&#8209;forum filings, representative rather than exhaustive. <b>The pattern is systemic:</b> India's National Consumer Helpline lists "paid amount not refunded" and "product missing" among Blinkit's most&#8209;filed categories, and in 2023 a South Mumbai consumer commission held Blinkit liable for an undelivered item it never refunded.</div>
   </div>
 
+  </div><!-- /pbody -->
   <div class="foot"><b>Scope.</b> A critique of the handoff from cart to fulfilment. Built from Blinkit's public blog (engineering and culture posts only, nothing on this flow) and third&#8209;party availability studies. External figures are directional, not internal.</div>
   <div class="pgno">01 / The teardown</div>
 </section>
@@ -388,6 +417,7 @@
     <div class="tag">Proposed</div>
   </div>
   <div class="fixlead"><b>Resolve the miss while the customer is still in the order and still willing to spend,</b> not later from a support queue, and do it without adding a step or a second to checkout. Nothing is checked against the shelf at checkout; the shelf is still read only at pick&#8209;time, exactly as today.</div>
+  <div class="pbody">
 
   <div class="steps4">
     <div class="s4"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z"/></svg><div class="k">At add to cart</div><h4>Capture intent once</h4><p>When a live count shows an item nearly out, say two or three left, one tap sets what to do if it goes: best match (ranked by rating and price), a named alternative, or a refund.</p></div>
@@ -467,6 +497,7 @@
     </div>
   </div>
 
+  </div><!-- /pbody -->
   <div class="foot"><b>Sources.</b> Blinkit blog index (blinkit.com/blog, engineering and culture posts). Bernstein quick&#8209;commerce availability study via Business Today and Trak.in. Metricscart assortment analysis. Customer&#8209;reported refund timing and coupon substitution from App Store reviews and published filings. All external figures are third&#8209;party and directional.</div>
   <div class="pgno">02 / The fix</div>
 </section>
@@ -482,6 +513,7 @@
     <div class="tag" style="background:var(--clay)">Still open</div>
   </div>
   <div class="fixlead">Every row below is dated and sourced. The test is strict: a feature only counts as a fix if it stops an item you paid for from being dropped without a real&#8209;time, pre&#8209;approved, rating&#8209;matched and price&#8209;protected swap. <b>None of them does.</b></div>
+  <div class="pbody">
 
   <div class="ledger">
     <div class="lhead">
@@ -529,6 +561,10 @@
     </div>
   </div>
 
+  <div style="margin-top:6px">
+    <div class="syslog" style="border-left-color:var(--clay)"><b>STATUS</b> silent&#8209;miss <span class="c">=</span> <b style="color:var(--clay)">OPEN</b> <span class="c"># four features ship nearby, none reaches the failing branch</span><br><b>CLOSES_WITH</b> smart&#8209;swap <span class="c"># pre-authorized, rating-matched, price-protected, settled in-session</span></div>
+  </div>
+  </div><!-- /pbody -->
   <div class="foot"><b>Sources, this page.</b> Post&#8209;order add: CIOL, BizzBuzz, Republic (Dec 2025). Substitution and refund conduct: App Store reviews, Business Today (Dec 2024), consumercomplaints.in and Voxya filings (2025 to 2026). Inventory&#8209;led pivot and festive strain: Inc42, Outlook Business, ETtech (Oct 2025). Availability: Bernstein via Business Today and Trak.in (Oct 2026). Partial refund mechanics: published competitive audit (2026). Complaints are self&#8209;reported and paraphrased; figures are third&#8209;party and directional.</div>
   <div class="pgno">03 / Still open</div>
 </section>
@@ -544,6 +580,7 @@
     <div class="tag" style="background:var(--clay)">Edge case</div>
   </div>
   <div class="fixlead">Trigger the save on a <b>live low&#8209;stock signal</b> and name the backup at checkout, so the customer consents while informed. But one backup can run the same race as the original. <b>Depth, not a single swap,</b> is what closes it.</div>
+  <div class="pbody">
 
   <div style="margin-top:6px">
     <div class="sec"><span class="t">The refinement, and the catch</span><span class="ln"></span></div>
@@ -581,12 +618,17 @@
     </div>
   </div>
 
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The resolver, top to bottom</span><span class="ln"></span></div>
+    <div class="syslog"><b>resolve(</b>line: onions &middot; store: DS-14<b>)</b><br>&nbsp;&nbsp;1 primary in stock? <span class="c">no</span><br>&nbsp;&nbsp;2 held backup B in stock? <span class="c">no, drained in the same minute</span><br>&nbsp;&nbsp;3 chain C &rarr; D, rating and price matched? <span class="c">C clears the gates</span> &rarr; <b>swap C</b><br>&nbsp;&nbsp;<span class="c"># if 1 to 3 all miss: reach a nearby store, else refund in-session. never a silent short bag.</span></div>
+  </div>
+  </div><!-- /pbody -->
   <div class="foot"><b>Note.</b> This rides on signals Blinkit already keeps: a live per&#8209;store count that drops with each order, inventory at neighboring dark stores, and the precomputed candidate chain from the build page. The only new write is a short&#8209;lived reservation on the backup. Thresholds and figures are design targets, not Blinkit&#8209;internal measurements.</div>
   <div class="pgno">04 / No dead ends</div>
 </section>
 
 <!-- ================= PAGE 6 ================= -->
-<section class="page">
+<section class="page loose">
   <div class="klabel" style="margin-bottom:9px">Concurrency</div>
   <div class="fixhead" style="border-bottom-color:var(--ink)">
     <div>
@@ -596,6 +638,7 @@
     <div class="tag" style="background:var(--ink)">Systems</div>
   </div>
   <div class="fixlead">During a Diwali rush a hot item can fall from <b>a thousand units to near zero in seconds</b>, and two people can tap the last one in the same millisecond. A naive "read the count, then take it" oversells and breaks the promise. The fix lives at the data layer: make every claim <b>atomic</b>, and push the race off the fast path. The patterns below are standard for systems at this scale; the budgets are design targets.</div>
+  <div class="pbody">
 
   <div style="margin-top:6px">
     <div class="sec"><span class="t">Who gets the last unit?</span><span class="ln"></span></div>
@@ -607,6 +650,7 @@
       <div class="col card wash ecard">
         <div class="eh n">Reserve, then confirm</div>
         <p>Checkout places a <b>short&#8209;lived hold</b>, not a final write. The pick confirms it; a timeout or an undo releases it back to the pool. You never promise a unit you do not physically have, so the count on screen and the stock on the shelf cannot drift apart for long.</p>
+        <p style="margin-top:6px">The hold is cheap by design: a key with a short TTL and <b>no row lock</b>, so thousands can reserve in parallel without ever queueing behind one another. An abandoned cart needs no cleanup job; the unit simply returns to the pool when the timer lapses.</p>
       </div>
     </div>
   </div>
@@ -633,6 +677,11 @@
     </div>
   </div>
 
+  <div style="margin-top:6px">
+    <div class="sec"><span class="t">The claim, in one breath</span><span class="ln"></span></div>
+    <div class="syslog"><b>CLAIM</b> sku:AMUL-500 store:DS-14 <span class="c"># one atomic step, no lock to stall on</span><br>&nbsp;&nbsp;left = DECR(stock) <span class="c"># Lua: read and write, indivisible</span><br>&nbsp;&nbsp;<b>if</b> left &ge; 0 &rarr; <b>WIN</b>, emit reserved <span class="c"># this unit is yours</span><br>&nbsp;&nbsp;<b>else</b> &rarr; INCR(stock), route &rarr; swap <span class="c"># next tap sees zero, gets B in the same breath</span><br><b>KEY</b> idem:req-8f3a <span class="c"># a double-tap or a retry decrements once, never twice</span></div>
+  </div>
+  </div><!-- /pbody -->
   <div class="foot"><b>Note.</b> Redis atomic operations, hot&#8209;key sharding and a Kafka&#8209;style event log are standard building blocks for quick commerce at this scale. Numbers and thresholds here are engineering design targets for this proposal, not Blinkit&#8209;internal measurements.</div>
   <div class="pgno">05 / Concurrency</div>
 </section>
@@ -648,6 +697,7 @@
     <div class="tag" style="background:var(--ink)">Systems</div>
   </div>
   <div class="fixlead">Two clocks run at once. The <b>computational</b> one decides who owns which unit in milliseconds, in memory. The <b>physical</b> one, a picker walking to a shelf, is slower and can disagree. The design keeps them from blocking each other, and keeps add&#8209;to&#8209;cart to checkout a blink.</div>
+  <div class="pbody">
 
   <div style="margin-top:6px">
     <div class="sec"><span class="t">Festival mode</span><span class="ln"></span></div>
@@ -696,12 +746,13 @@
     </div>
   </div>
 
+  </div><!-- /pbody -->
   <div class="foot"><b>Note.</b> Quick&#8209;commerce platforms at Blinkit's scale already run this class of stack, Redis, an event log and demand forecasting. The budgets and thresholds are design targets for this proposal, not Blinkit&#8209;internal measurements, and they degrade, under the worst contention, to the same instant in&#8209;session refund rather than today's silent miss.</div>
   <div class="pgno">06 / Under load</div>
 </section>
 
 <!-- ================= PAGE 4 ================= -->
-<section class="page">
+<section class="page dense">
   <div class="klabel" style="margin-bottom:9px">Build reality</div>
   <div class="fixhead" style="border-bottom-color:var(--ink)">
     <div>
@@ -711,6 +762,7 @@
     <div class="tag" style="background:var(--ink)">Engineering</div>
   </div>
   <div class="fixlead">The design keeps every expensive step <b>offline, on infrastructure Blinkit already runs</b>, and resolves each swap <b>before the rider is dispatched</b>. The live path is a lookup, not a computation, so the blink stays a blink. Numbers below are engineering design targets, not Blinkit&#8209;internal measurements.</div>
+  <div class="pbody">
 
   <div style="margin-top:6px">
     <div class="sec"><span class="t">Where the work runs</span><span class="ln"></span></div>
@@ -785,12 +837,13 @@
     <div class="effline"><b>Scope in one line:</b> roughly one batch model, three service hooks, one dispatch integration, and one feedback pipeline. Most of it is wiring systems Blinkit already runs, not building new real&#8209;time ML.</div>
   </div>
 
+  </div><!-- /pbody -->
   <div class="foot"><b>Note.</b> Figures are engineering design targets for this proposal, not Blinkit&#8209;internal measurements. The architecture maps onto systems Blinkit already operates, a dbt&#8209;based data warehouse, dark&#8209;store&#8209;level inventory, the picker app and rider dispatch, which is why the added real&#8209;time load is small and the delivery clock is protected by the dispatch&#8209;lock fallback.</div>
   <div class="pgno">07 / The build</div>
 </section>
 
 <!-- ================= PAGE 9 ================= -->
-<section class="page">
+<section class="page loose">
   <div class="klabel" style="margin-bottom:9px;color:var(--green-ink)">Proof of work</div>
   <div class="fixhead">
     <div>
@@ -800,6 +853,7 @@
     <div class="tag">Use cases</div>
   </div>
   <div class="fixlead">Not every miss is equal. Smart Swap is sharpest exactly where the miss hurts most <b>and</b> a clean, equal&#8209;or&#8209;better substitute exists. Four cases where it earns its keep, and the line where it is right to stand down.</div>
+  <div class="pbody">
 
   <div style="margin-top:6px">
     <div class="sec green"><span class="t">Where it excels</span><span class="ln"></span></div>
@@ -831,6 +885,7 @@
       <div class="eh r">Standing down is the guardrail working</div>
       <p>Prescription medicines, a specific infant formula, allergen or diet&#8209;sensitive items, a named brand the customer is loyal to: here Smart Swap <b>does not guess</b>. It fires the instant refund instead. Refusing to swap is the safety gate doing its job, not a gap in the design, and it is why the customer can trust the swaps that do fire.</p>
     </div>
+    <div class="syslog" style="border-left-color:var(--green);margin-top:9px"><b>gate(</b>miss: paneer<b>)</b> <span class="c"># fire only on a clean, equal-or-better match</span><br>&nbsp;&nbsp;veg==veg &middot; allergens ok &middot; price &le; &middot; rating &ge; &middot; category exact? <span class="c">all pass</span> &rarr; <b style="color:var(--green-ink)">SWAP</b><br>&nbsp;&nbsp;<span class="c">any gate fails (prescription, infant formula, loyal brand)</span> &rarr; <b style="color:var(--clay)">REFUND</b> <span class="c">in-session, never a guess</span></div>
   </div>
 
   <div style="margin-top:6px">
@@ -841,6 +896,14 @@
     </div>
   </div>
 
+  <div style="margin-top:6px">
+    <div class="card yellow lb3 yellow">
+      <div class="eh n" style="color:var(--yellow-ink)">The one&#8209;line pitch</div>
+      <div style="font-family:'Fraunces',serif;font-weight:600;font-size:13.5px;color:var(--ink);line-height:1.26;font-variation-settings:'opsz' 40;">Hold the ten&#8209;minute promise even on the one line in seventeen that sells out: swap it, price&#8209;protected and rating&#8209;matched, before the bag leaves the shelf. No silent short, no refund you chase for days.</div>
+      <div style="font-family:'Plex Mono',monospace;font-size:8.2px;color:var(--muted);margin-top:8px;line-height:1.5;">Written blameless, in the spirit of a good RCA: the 5.6% is not a villain, it is an <b style="color:var(--yellow-ink)">unhandled branch</b>. This is the handler.</div>
+    </div>
+  </div>
+  </div><!-- /pbody -->
   <div class="foot"><b>Note.</b> The use cases are illustrative scenarios for this proposal, and the prior&#8209;art references are general industry practice, not Blinkit&#8209;internal data. The guardrail that refuses unsafe swaps is what earns trust in the ones it does make.</div>
   <div class="pgno">08 / Proof of work</div>
 </section>

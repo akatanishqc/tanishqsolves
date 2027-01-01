@@ -1635,9 +1635,16 @@
             return null;
           }
         }
-        if (
+        var LOCAL_PORTS = ["3000", "3005"];
+        var onLocalhost =
           ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ||
-          window.location.protocol === "file:"
+          window.location.protocol === "file:";
+        // Only probe the local API when actually on the dev server (or with ?dev),
+        // so a bare static preview doesn't log failed-fetch console errors.
+        if (
+          onLocalhost &&
+          (LOCAL_PORTS.includes(window.location.port) ||
+            /[?&]dev\b/.test(window.location.search))
         ) {
           for (var i = 0; i < LOCALS.length; i++) {
             var b = await probe(LOCALS[i]);

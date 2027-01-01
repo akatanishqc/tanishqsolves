@@ -647,7 +647,10 @@
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .js .rv{opacity:1!important;transform:none!important;transition:none!important}
-    *{animation:none!important}
+    /* Only the large scroll-in reveals above are neutralised. The interactive
+       blocks still play: iOS Low Power Mode forces prefers-reduced-motion, so a
+       blanket animation:none would silently freeze the demos that are the point
+       of the page. */
   }
 </style>
 </head>
@@ -1198,7 +1201,7 @@
     if(ordRunning)return;ordRunning=true;ordPlace.disabled=true;ordStatus.innerHTML='';ordResult.className='oresult';
     var els=ordLines.map(function(l){var d=document.createElement('div');d.className='oline'+(l.bad?' bad':'');
       d.innerHTML='<span class="oi">'+(l.bad?badI:okI)+'</span>'+l.t;ordStatus.appendChild(d);return d;});
-    var i=0,dl=reduce?140:760;
+    var i=0,dl=760;
     var t=setInterval(function(){
       if(i<els.length){els[i].classList.add('show');i++;}
       else{clearInterval(t);ordRunning=false;
@@ -1247,7 +1250,7 @@
     simStep4.textContent=simOn?'Smart Swap runs':'dropped, no ask';
     simStep5.textContent=simOn?'order arrives whole':'bag arrives short';
     simOut.className='sim-out';simIcon.innerHTML='&#8987;';simHead.textContent='Running the order...';simBody.textContent='Following the line from cart to doorstep.';
-    var i=0,d=reduce?120:620;
+    var i=0,d=620;
     var t=setInterval(function(){
       clearSteps();
       if(i<steps.length){
@@ -1334,7 +1337,7 @@
       '<div class="rate"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.9 6.6 19.7l1.2-6L3.3 9.3l6.1-.7z"/></svg>4.4 to 4.5, rated as good or better</div>'+
       '<div class="pp">Price protected. You pay nothing more.</div>';
     swCtaWrap.style.display='none';swUndoRow.style.display='flex';
-    swLeft=reduce?3:60;swSecs.textContent=swLeft;swRingFg.style.transition='none';swRingFg.style.strokeDashoffset='0';
+    swLeft=60;swSecs.textContent=swLeft;swRingFg.style.transition='none';swRingFg.style.strokeDashoffset='0';
     void swRingFg.offsetWidth;
     swMsg.innerHTML='Swap is live. You have a <b>real undo</b>, running while the rider heads over. Do nothing and it just stands.';
     var total=swLeft;
@@ -1345,7 +1348,7 @@
       if(swLeft<=0){clearInterval(swTimer);swTimer=null;swState.textContent='on its way';swState.className='state live';
         swMsg.innerHTML='<b>Kept.</b> The undo window closed with no action. The order is out for delivery, whole.';
         swUndoRow.style.display='none';swCtaWrap.style.display='';swTrigger.disabled=true;swTrigger.textContent='Delivered whole';addResetSwap();}
-    },reduce?300:1000);
+    },1000);
   }
   document.getElementById('swKeep').addEventListener('click',function(){
     if(swTimer){clearInterval(swTimer);swTimer=null;}
@@ -1393,7 +1396,6 @@
   /* concurrency race — single line of carts, fly-in + ship-out */
   (function(){
     var el=function(id){return document.getElementById(id);};
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     var SLOTS=5, TOTAL=50, PRE_BASE=8, PRE_RAISED=18, ST_SWAPA=11, ST_SWAPB=7, ST_STORE=6;
     var RATE={calm:[520,1.2],busy:[260,1.1],festival:[150,1.0]};
     var mode='festival';
@@ -1462,7 +1464,6 @@
       slot.busy=true;inflight++;
       var pre=curSrc();
       slot.el.className='qc';slot.who.textContent='#'+n;slot.got.textContent='';slot.pop.classList.remove('show');
-      if(reduce){after(60,function(){resolve(slot,n);});return;}
       if(pre.kind==='out'){after(240,function(){resolve(slot,n);});return;}
       flyTo(slot,pre.kind,function(){resolve(slot,n);});
     }
@@ -1476,14 +1477,14 @@
       else if(cur.kind==='store'){got++;cur.stock--;slot.el.classList.add('store');slot.got.textContent='\u2713 nearby store';bump(stGot);pushLog('Shopper #'+n+' served Amul Gold from a nearby store.','STORE','win');dwell=540;}
       else{outn++;slot.el.classList.add('out');slot.got.textContent='out \u00b7 before you pay';bump(stOut);pushLog('Shopper #'+n+': genuinely out, told before paying, refund ready.','OUT','sub');dwell=540;}
       setStats();showSrc(curSrc());
-      after(reduce?110:dwell,function(){shipOut(slot);});
+      after(dwell,function(){shipOut(slot);});
     }
     function shipOut(slot){
       slot.pop.classList.remove('show');
       slot.el.classList.add('ship');
-      after(reduce?40:430,function(){
+      after(430,function(){
         clearSlot(slot);void slot.el.offsetWidth;
-        if(!reduce){slot.el.classList.add('arrive');after(430,function(){slot.el.classList.remove('arrive');});}
+        slot.el.classList.add('arrive');after(430,function(){slot.el.classList.remove('arrive');});
         slot.busy=false;inflight--;pump();checkDone();
       });
     }

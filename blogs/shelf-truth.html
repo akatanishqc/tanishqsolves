@@ -688,7 +688,7 @@
     <p class="lead narrow rv" style="margin-top:18px">No theory yet. Place an ordinary evening order the way you would any night, and follow your bag all the way to the door.</p>
 
     <div class="panel rv" style="margin-top:28px">
-      <div class="tryit"><span class="tp">Try it</span><span class="ti">Press <b>ADD</b> on the milk, then <b>Place order</b>, and follow each step down to your door.</span></div>
+      <div class="tryit"><span class="tp">Try it</span><span class="ti">Only one unit is left. Press <b>ADD</b> on the milk, then <b>Place order</b>, and watch the last-unit race play out down to your door.</span></div>
       <div class="order-grid">
         <div class="tile">
           <div class="img">
@@ -697,11 +697,12 @@
           </div>
           <div class="nm">Amul Gold Milk</div>
           <div class="pk">500 ml pouch</div>
+          <div style="font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--red-ink);margin-top:5px">Only 1 left on the shelf</div>
           <div class="row">
             <div class="price">&#8377;34<s>&#8377;38</s></div>
             <button class="add" id="ordAdd" type="button">ADD</button>
           </div>
-          <div class="note" id="ordNote">In stock at your store. Tap ADD to begin.</div>
+          <div class="note" id="ordNote">The last unit at your store. Tap ADD to begin.</div>
         </div>
         <div>
           <div class="cartbox" id="ordCart">Your cart is empty. Add the milk to begin.</div>
@@ -713,7 +714,7 @@
         </div>
       </div>
     </div>
-    <div class="takeaway"><span class="tk">What just happened</span><p>The app stayed confident the whole way. The miss was real, but you were <b>never told and never asked</b>. That silence, a wrong number served as a fact, is what the rest of this walkthrough takes apart.</p></div>
+    <div class="takeaway"><span class="tk">What just happened</span><p>This is a <b>race condition on the last unit</b>. One pouch was left, two orders claimed it in the same instant, and both were confirmed because nothing made that claim happen one at a time. The app stayed confident the whole way, so you were <b>never told and never asked</b>. That silence, a wrong number served as a fact, is what the rest of this walkthrough takes apart.</p></div>
   </div>
 </section>
 
@@ -1179,10 +1180,11 @@
   var okI='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',badI='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var ordLines=[
     {t:'Payment confirmed, \u20B934',bad:false},
+    {t:'Last unit in stock, reserved for your cart',bad:false},
     {t:'Store is packing your order',bad:false},
-    {t:'Picker walks to the shelf',bad:false},
-    {t:'Amul Gold Milk: not on the shelf',bad:true},
-    {t:'Removed from your order, refund to chase later',bad:true},
+    {t:'Another cart claimed that same unit, same instant',bad:true},
+    {t:'One pouch on the shelf, two confirmed orders',bad:true},
+    {t:'You lose the race: removed, refund to chase later',bad:true},
     {t:'Out for delivery: 0 of 1 items',bad:true}
   ];
   ordAdd.addEventListener('click',function(){
@@ -1190,7 +1192,7 @@
     ordAdd.classList.add('out');ordAdd.textContent='1 ADDED';
     ordAdd.style.background='var(--green)';ordAdd.style.color='#fff';ordAdd.style.borderColor='var(--green)';
     ordCart.className='cartbox has';ordCart.innerHTML='<div class="cartrow"><span>Amul Gold Milk, 500 ml</span><span>\u20B934</span></div>';
-    ordPlace.disabled=false;ordNote.innerHTML='Added, in stock. Now place the order.';
+    ordPlace.disabled=false;ordNote.innerHTML='Added: the last unit, reserved for you. Now place the order.';
   });
   function runOrder(){
     if(ordRunning)return;ordRunning=true;ordPlace.disabled=true;ordStatus.innerHTML='';ordResult.className='oresult';
@@ -1201,7 +1203,7 @@
       if(i<els.length){els[i].classList.add('show');i++;}
       else{clearInterval(t);ordRunning=false;
         ordResult.className='oresult bad show';
-        ordResult.innerHTML='<div class="h">Your bag arrived short</div><p>The milk you paid for was gone when the picker reached the shelf. It was dropped with <b>no message</b>, and getting your money back is now on you: raise it in support, and it lands on your card a few business days later. You found out at your door.</p>';
+        ordResult.innerHTML='<div class="h">Your bag arrived short</div><p>Only one pouch was left, and two orders claimed it in the <b>same instant</b>. Both read the count as 1, both were confirmed and charged, but one physical unit cannot fill two carts. Nothing forced that last-unit claim to happen one at a time, so it is a <b>race condition</b>: you lost it, were dropped with no message, and now chase the refund yourself. You found out at your door.</p>';
         ordPlace.disabled=false;ordPlace.innerHTML='Order again';
       }
     },dl);

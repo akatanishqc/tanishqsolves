@@ -5,171 +5,625 @@
 <title>The Order in the Dark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --blue:#387ed1; --blue-deep:#2f6cb6; --blue-tint:#eef5fc; --blue-line:#cfe3f6; --blue-ink:#2a6bb0;
-    --buy:#4184f3; --sell:#ff5722;
-    --ink:#2b2b2b; --ink2:#51555c; --muted:#8a8f97; --faint:#b6bbc2;
-    --paper:#ffffff; --wash:#f5f7fa; --line:#e4e8ee; --line2:#d3d9e2;
-    --green:#2f9862; --green-tint:#eaf6f0; --green-line:#c3e6d3; --green-ink:#237a4d;
-    --amber-ink:#b26a00; --amber-tint:#fdf3e1; --amber-line:#ecd6a6;
-    --red:#e0443e; --red-tint:#fdeceb; --red-line:#f4ccca; --red-ink:#b5271f;
-    --disp:'Open Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --ink:#272a2e;--ink2:#51555c;--muted:#8a8f97;
+    --line:#e4e8ee;--hair:#eef1f5;--paper:#ffffff;--wash:#f5f7fa;
+    --blue:#387ed1;--blue-wash:#eef5fc;--blue-bd:#cfe3f6;--blue-ink:#2a6bb0;
+    --buy:#4184f3;--sell:#ff5722;
+    --clay:#e0443e;--clay-wash:#fdeceb;--clay-bd:#f4ccca;--clay-ink:#b5271f;
+    --amber:#e0a100;--amber-wash:#fdf3e1;--amber-bd:#ecd6a6;--amber-ink:#b26a00;
+    --green:#2f9862;--green-wash:#eaf6f0;--green-bd:#c3e6d3;--green-ink:#237a4d;
+    --disp:'Fraunces',Georgia,serif;
+    --body:'Open Sans',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --shadow:0 12px 30px -20px rgba(30,45,70,.30);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:#cfd4dc}
-  body{font-family:var(--disp);color:var(--ink);font-size:9.6px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-font-smoothing:antialiased}
+  html,body{background:#cdd2da}
+  body{font-family:var(--body);color:var(--ink);font-size:11px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-font-smoothing:antialiased}
   @page{size:A4;margin:0}
-  .page{width:210mm;min-height:297mm;background:var(--paper);margin:0 auto;padding:16mm 16mm 13mm;position:relative;break-before:page}
+  .page{width:210mm;min-height:297mm;background:var(--paper);margin:0 auto;padding:15mm 15mm 12mm;position:relative;break-before:page}
   .page:first-of-type{break-before:avoid}
-  .card,.part,.callout,.plank,.trap,.met,.srcbox{break-inside:avoid}
-  h1,h2,h3,h4{letter-spacing:-.01em;line-height:1.12}
+  .card,.fstep,.mcell,.vq,.s4,.g3,.mock,.rollout,.verdict,.lrow,.lhead,.thesis,.metrics,.voice,.steps4,.grid3,.flow,.row2,.flaw,.ecard{break-inside:avoid}
+  .serif{font-family:var(--disp)}
   strong,b{font-weight:700;color:var(--ink)}
-  .mono{font-family:var(--mono)}
-  .klabel{font-family:var(--mono);font-size:7.4px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .klabel{font-family:var(--mono);font-size:8.6px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
 
-  /* cover */
-  .cover{background:var(--blue);color:#fff;margin:-16mm -16mm 10mm;padding:20mm 16mm 14mm;position:relative;overflow:hidden}
-  .cover::after{content:"";position:absolute;right:-40mm;top:-40mm;width:120mm;height:120mm;border-radius:50%;background:rgba(255,255,255,.07)}
-  .cover .eyebrow{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#d6e8fa;display:flex;align-items:center;gap:8px}
-  .cover .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#fff}
-  .cover h1{font-size:44px;font-weight:800;margin:14px 0 0;letter-spacing:-.02em}
-  .cover .sub{font-size:13px;color:#eaf3fc;margin-top:10px;max-width:130mm;line-height:1.45;font-weight:400}
-  .cover .by{margin-top:18px;font-family:var(--mono);font-size:8.6px;color:#cfe3f6;letter-spacing:.04em;display:flex;gap:7px 16px;flex-wrap:wrap}
-  .cover .by b{color:#fff;font-weight:600}
+  /* masthead */
+  .mast{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .brandrow{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .brandrow .chip{width:26px;height:26px;border-radius:6px;background:var(--blue);display:grid;place-items:center}
+  .brandrow .chip svg{width:15px;height:15px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .brandrow .k{font-family:var(--mono);font-size:8.4px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+  h1.title{font-family:var(--disp);font-weight:600;font-size:33px;line-height:1.02;letter-spacing:-.015em;color:var(--ink)}
+  .subtitle{font-family:var(--disp);font-style:italic;font-weight:400;font-size:14px;color:var(--ink2);margin-top:5px}
+  .mast .meta{text-align:right;font-family:var(--mono);font-size:8.4px;color:var(--muted);line-height:1.85;white-space:nowrap;padding-top:2px}
+  .mast .meta .nm{color:var(--ink);font-weight:600;font-size:9.6px}
+  .toprule{height:2px;background:var(--ink);margin:10px 0 0}
 
-  .lead-in{font-size:11px;line-height:1.55;color:var(--ink2);max-width:150mm;margin-bottom:11px}
-  .lead-in b{color:var(--ink)}
-
-  .sec{display:flex;align-items:center;gap:9px;margin:13px 0 8px}
-  .sec .t{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--blue-ink);white-space:nowrap}
+  .sec{display:flex;align-items:center;gap:8px;margin:13px 0 7px}
+  .sec .t{font-family:var(--mono);font-size:8.6px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
   .sec .ln{height:1px;flex:1;background:var(--line)}
+  .sec.blue .t{color:var(--blue-ink)} .sec.red .t{color:var(--clay-ink)} .sec.green .t{color:var(--green-ink)}
 
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  /* thesis */
+  .thesis{display:flex;gap:13px;margin-top:11px;align-items:stretch}
+  .thesis .side{width:104px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center}
+  .thesis .side .lab{font-family:var(--mono);font-size:7.8px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--blue-ink)}
+  .status{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-family:var(--mono);font-size:7.8px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--clay);background:#fff;border:1px solid var(--clay-bd);border-radius:4px;padding:3px 7px;width:fit-content}
+  .status .d{width:5px;height:5px;border-radius:50%;background:var(--clay)}
+  .thesis .body{flex:1}
+  .thesis p{font-size:12px;line-height:1.5;color:var(--ink2)}
+  .thesis p .lead-in{font-family:var(--disp);font-weight:600;color:var(--ink);font-size:12.5px}
 
-  .part{padding:0 0 9px}
-  .part .pn{font-family:var(--mono);font-size:7.4px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:3px}
-  .part h4{font-size:12.5px;font-weight:700;margin-bottom:4px}
-  .part p{color:var(--ink2);font-size:9.6px;line-height:1.54}
-  .part p b{color:var(--ink)}
+  /* flow */
+  .flow{display:flex;gap:6px;margin-top:5px}
+  .fstep{flex:1;border:1px solid var(--line);border-radius:7px;background:var(--wash);padding:8px 6px 7px;position:relative}
+  .fstep .n{font-family:var(--mono);font-size:8px;font-weight:600;color:var(--muted)}
+  .fstep svg{width:16px;height:16px;display:block;margin:5px 0;stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .fstep .lb{font-size:9.4px;font-weight:600;color:var(--ink);line-height:1.2}
+  .fstep.flag{background:var(--clay-wash);border-color:var(--clay-bd)}
+  .fstep.flag svg{stroke:var(--clay)} .fstep.flag .lb{color:var(--clay-ink)}
+  .fstep .mk{font-family:var(--mono);font-size:6.8px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--clay);margin-top:4px;line-height:1.3}
+  .flownote{display:flex;justify-content:space-between;margin-top:5px;font-size:9px;color:var(--muted)}
+  .flownote b{color:var(--ink2);font-weight:600}
 
-  .callout{border:1px solid var(--amber-line);border-left:3px solid var(--amber-ink);background:var(--amber-tint);border-radius:5px;padding:10px 12px;margin:3px 0 10px}
-  .callout .q{font-size:11px;line-height:1.45;color:#5a4410;font-style:italic}
-  .callout .s{font-family:var(--mono);font-size:7.6px;color:var(--amber-ink);margin-top:6px;letter-spacing:.03em}
+  /* contrast + flaw */
+  .row2{display:flex;gap:10px;margin-top:3px}
+  .row2 .col{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+  .row2 .col.red{background:var(--clay-wash);border-color:var(--clay-bd)}
+  .row2 .col.green{background:var(--green-wash);border-color:var(--green-bd)}
+  .ch{font-size:10.5px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .ch .pin{font-family:var(--mono);font-size:10px;font-weight:700}
+  .ch.red .pin{color:var(--clay)} .ch.green .pin{color:var(--green)}
+  .ch.red{color:var(--clay-ink)} .ch.green{color:var(--green-ink)}
+  ul.tick{list-style:none}
+  ul.tick li{position:relative;padding-left:12px;margin-bottom:4px;color:var(--ink2);line-height:1.45;font-size:10.2px}
+  ul.tick li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  ul.tick.r li::before{background:var(--clay)} ul.tick.g li::before{background:var(--green)}
+  ul.tick li b{color:var(--ink);font-weight:700}
 
-  .met{border:1px solid var(--line);border-radius:5px;padding:10px 11px;background:var(--wash)}
-  .met .v{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
-  .met .v.red{color:var(--red-ink)} .met .v.blue{color:var(--blue-ink)}
-  .met .l{font-size:8px;color:var(--ink2);line-height:1.35;margin-top:4px}
-  .met .s{font-family:var(--mono);font-size:6.8px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+  .flaw{display:flex;gap:12px;margin-top:3px}
+  .flaw .pts{flex:1.12}
+  .pt{display:flex;gap:9px;margin-bottom:7px}
+  .pt .num{font-family:var(--disp);font-weight:600;font-size:17px;color:var(--blue-ink);line-height:1;width:17px;flex-shrink:0}
+  .pt p{font-size:10.4px;line-height:1.44;color:var(--ink2)}
+  .pt p b{color:var(--ink)}
+  .aside{flex:.92;border-left:1px solid var(--line);padding-left:12px}
+  .aside .h{font-family:var(--mono);font-size:8.2px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-bottom:6px}
 
-  .trap{border:1px solid var(--red-line);border-radius:5px;background:var(--red-tint);padding:9px 10px}
-  .trap .h{font-size:9.6px;font-weight:700;color:var(--red-ink);margin-bottom:3px}
-  .trap p{font-size:8.4px;color:#6e3b36;line-height:1.45}
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:3px}
+  .mcell{border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:9px 10px}
+  .mcell.bad{background:var(--clay-wash);border-color:var(--clay-bd)}
+  .mcell.blue{background:var(--blue-wash);border-color:var(--blue-bd)}
+  .mcell .v{font-family:var(--disp);font-weight:600;font-size:21px;letter-spacing:-.02em;color:var(--ink);line-height:1}
+  .mcell.bad .v{color:var(--clay-ink)} .mcell.blue .v{color:var(--blue-ink)}
+  .mcell .l{font-size:9px;color:var(--ink2);margin-top:5px;line-height:1.32;font-weight:600}
+  .mcell .s{font-family:var(--mono);font-size:7.2px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-  .plank{border:1px solid var(--line);border-radius:5px;padding:10px 11px;background:#fff;display:flex;flex-direction:column;gap:3px}
-  .plank .n{font-family:var(--mono);font-size:7px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
-  .plank h4{font-size:10px;font-weight:700}
-  .plank p{font-size:8.4px;color:var(--ink2);line-height:1.45}
-  .plank.green{border-color:var(--green-line);background:var(--green-tint)}
-  .plank.green .n{color:var(--green-ink)}
+  /* voice */
+  .voice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:3px}
+  .vq{border:1px solid var(--clay-bd);background:var(--clay-wash);border-left:3px solid var(--clay);border-radius:8px;padding:9px 10px}
+  .vq .q{font-family:var(--disp);font-style:italic;font-weight:400;font-size:10.6px;color:var(--ink);line-height:1.4}
+  .vq .a{font-family:var(--mono);font-size:7.4px;color:var(--clay-ink);margin-top:5px}
+  .vnote{font-size:9px;color:var(--ink2);margin-top:7px;line-height:1.5}
+  .vnote b{color:var(--ink);font-weight:700}
 
-  .kite-row{display:grid;grid-template-columns:42px 34px 1fr 64px;gap:7px;align-items:center;padding:6px 9px;border-bottom:1px solid var(--line);font-size:8.2px}
-  .kite-wrap{border:1px solid var(--line2);border-radius:5px;overflow:hidden;margin:4px 0 2px}
-  .kite-head{background:var(--wash);font-family:var(--mono);font-size:6.6px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-  .kite-row .sd{font-family:var(--mono);font-size:6.6px;font-weight:700;padding:1px 4px;border-radius:2px;justify-self:start}
-  .sd.buy{color:var(--buy);background:var(--blue-tint)} .sd.sell{color:var(--sell);background:#fdeee9}
-  .kite-row .in{font-weight:700}
-  .kite-row .st{justify-self:end;font-family:var(--mono);font-size:6.6px;font-weight:700;padding:2px 5px;border-radius:2px}
-  .st-done{color:var(--green-ink);background:var(--green-tint)} .st-pend{color:var(--amber-ink);background:var(--amber-tint)}
+  .foot{margin-top:15px;padding-top:7px;border-top:1px solid var(--line);font-family:var(--mono);font-size:8px;color:var(--muted);line-height:1.6}
+  .foot b{color:var(--ink2);font-weight:600}
+  .pgno{margin-top:8px;text-align:right;font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:.08em}
 
-  .footline{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-  .footline .src{font-family:var(--mono);font-size:7px;color:var(--muted);line-height:1.6;max-width:150mm}
-  .footline .src a{color:var(--blue-ink);text-decoration:none}
-  .footline .pg{font-family:var(--mono);font-size:7.4px;color:var(--faint);white-space:nowrap}
-  .pill{display:inline-block;font-family:var(--mono);font-size:6.8px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 8px}
+  /* fix page */
+  .fixhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--green);padding-bottom:9px}
+  .fixhead h2{font-family:var(--disp);font-weight:600;font-size:28px;letter-spacing:-.015em;color:var(--ink);line-height:1}
+  .fixhead .sub{font-family:var(--disp);font-style:italic;font-weight:400;font-size:11.6px;color:var(--ink2);margin-top:5px}
+  .fixhead .tag{font-family:var(--mono);font-size:7.8px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#fff;background:var(--green);padding:4px 9px;border-radius:5px;white-space:nowrap}
+  .fixhead .tag.blue{background:var(--blue)} .fixhead .tag.red{background:var(--clay)} .fixhead .tag.ink{background:var(--ink)}
+  .fixlead{font-size:11.4px;color:var(--ink2);margin-top:10px;line-height:1.56}
+  .fixlead b{color:var(--ink);font-weight:700}
+
+  .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+  .s4{border:1px solid var(--green-bd);border-top:3px solid var(--green);border-radius:8px;background:var(--green-wash);padding:9px}
+  .s4 svg{width:16px;height:16px;stroke:var(--green);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px}
+  .s4 .k{font-family:var(--mono);font-size:7.6px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green-ink)}
+  .s4 h4{font-size:10.2px;font-weight:700;margin:3px 0}
+  .s4 p{font-size:9.6px;color:var(--ink2);line-height:1.42}
+
+  .mock{display:flex;gap:14px;align-items:center;margin-top:11px;border:1px solid var(--line);border-radius:9px;background:var(--wash);padding:12px 14px}
+  .ticket{width:168px;flex-shrink:0;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;box-shadow:var(--shadow)}
+  .ticket .th{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:var(--buy);color:#fff}
+  .ticket .th .sy{font-weight:700;font-size:11px} .ticket .th .sd{font-family:var(--mono);font-size:7px;opacity:.9}
+  .ticket .tb{padding:9px 11px}
+  .ticket .fr{display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--line);font-size:9px}
+  .ticket .fr .k{font-family:var(--mono);font-size:7.4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .ticket .fr .v{font-weight:700;color:var(--ink)}
+  .ticket .state{margin:8px 11px 11px;border-radius:5px;padding:7px 9px;background:var(--amber-wash);border:1px solid var(--amber-bd)}
+  .ticket .state .s1{font-family:var(--mono);font-size:8px;font-weight:700;color:var(--amber-ink);letter-spacing:.04em}
+  .ticket .state .s2{font-size:8px;color:var(--ink2);margin-top:2px;line-height:1.35}
+  .mock .mt{flex:1}
+  .mock .mt h4{font-family:var(--disp);font-weight:600;font-size:12px;margin-bottom:6px;color:var(--ink);line-height:1.2}
+
+  .grid3{display:grid;grid-template-columns:1fr .82fr 1fr;gap:9px;margin-top:11px}
+  .g3{border-radius:8px;padding:9px 10px;border:1px solid var(--line)}
+  .g3.why{background:var(--green-wash);border-color:var(--green-bd)}
+  .g3.kpis{background:var(--wash)}
+  .g3.risk{background:var(--clay-wash);border-color:var(--clay-bd)}
+  .g3 h3{font-family:var(--mono);font-size:8.2px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px}
+  .g3.why h3{color:var(--green-ink)} .g3.risk h3{color:var(--clay-ink)} .g3.kpis h3{color:var(--ink)}
+  .g3 p{font-size:9.8px;color:var(--ink2);line-height:1.42;margin-bottom:6px}
+  .g3 p b{color:var(--ink);font-weight:700}
+  .kpi{list-style:none}
+  .kpi li{display:flex;justify-content:space-between;gap:8px;font-size:9.4px;color:var(--ink2);padding:3px 0;border-bottom:1px solid var(--hair)}
+  .kpi li:last-child{border-bottom:0}
+  .kpi li .d{font-family:var(--mono);font-size:8px;font-weight:600;white-space:nowrap}
+  .kpi li .d.up{color:var(--green)} .kpi li .d.dn{color:var(--clay)}
+
+  .rollout{margin-top:11px;background:var(--green-wash);border:1px solid var(--green-bd);border-left:3px solid var(--green);border-radius:8px;padding:10px 12px}
+  .rollout.blue{background:var(--blue-wash);border-color:var(--blue-bd);border-left-color:var(--blue)}
+  .rollout.amber{background:var(--amber-wash);border-color:var(--amber-bd);border-left-color:var(--amber)}
+  .rollout .h{font-family:var(--mono);font-size:8.2px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--green-ink);margin-bottom:5px}
+  .rollout.blue .h{color:var(--blue-ink)} .rollout.amber .h{color:var(--amber-ink)}
+  .rollout p{font-size:10px;color:var(--ink2);line-height:1.5}
+  .rollout p b{color:var(--ink);font-weight:700}
+
+  /* ledger table */
+  .ledger{margin-top:11px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .lhead,.lrow{display:flex}
+  .lhead{background:var(--ink)}
+  .lrow{border-top:1px solid var(--line)}
+  .lc{padding:9px 11px;border-right:1px solid var(--hair)}
+  .lc:last-child{border-right:0}
+  .col-a{flex:0 0 22%} .col-b{flex:0 0 20%} .col-c{flex:0 0 35%} .col-d{flex:1}
+  .col-h{flex:0 0 26%} .col-w{flex:1}
+  .lhead .lc{font-family:var(--mono);font-size:7.8px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#d6dae2;border-right-color:#3a3f47;padding-top:8px;padding-bottom:8px}
+  .lhead .col-c{color:#8fc0ef}
+  .lrow .col-c{background:var(--clay-wash)}
+  .lc .ship{font-size:10px;font-weight:700;color:var(--ink);line-height:1.26}
+  .lc .date{font-family:var(--mono);font-size:7.4px;color:var(--muted);margin-top:4px}
+  .lc .txt{font-size:9.6px;color:var(--ink2);line-height:1.42}
+  .col-c .txt{color:var(--clay-ink)}
+  .lc .proof{font-family:var(--mono);font-size:7.6px;color:var(--muted);line-height:1.6}
+  .lc .proof b{color:var(--clay);font-weight:600}
+
+  .verdict{margin-top:12px;display:flex;gap:13px;align-items:flex-start;background:var(--ink);border-radius:9px;padding:13px 15px}
+  .verdict .vk{font-family:var(--mono);font-size:7.8px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:#8fc0ef;white-space:nowrap;padding-top:3px}
+  .verdict p{font-size:10.4px;line-height:1.52;color:#e7e9ee}
+  .verdict p b{color:#fff;font-weight:700}
+  .verdict p .fix{color:#7fe0a0;font-weight:700}
+  .readcols{display:flex;gap:10px;margin-top:10px}
+  .readcols .card{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+  .readcols .card .h{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .readcols p{font-size:9.6px;color:var(--ink2);line-height:1.5}
+  .readcols p b{color:var(--ink);font-weight:700}
+
+  /* engineering */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:3px}
+  .ecard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+  .ecard.g{background:var(--green-wash);border-color:var(--green-bd)}
+  .ecard.b{background:var(--blue-wash);border-color:var(--blue-bd)}
+  .ecard .eh{font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .ecard.g .eh{color:var(--green-ink)} .ecard.b .eh{color:var(--blue-ink)} .ecard .eh.n{color:var(--ink)}
+  .ecard p{font-size:9.6px;color:var(--ink2);line-height:1.46}
+  .ecard p b{color:var(--ink);font-weight:700}
+  .note{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--mono);font-size:8px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--ink2);font-weight:600}
+  .lead-p{font-size:10.6px;color:var(--ink2);line-height:1.52;margin-top:9px}
+  .lead-p b{color:var(--ink);font-weight:700}
+
+  /* one-glance takeaway dek (number-first, scannable) */
+  .dek{display:flex;gap:11px;align-items:baseline;margin-top:11px;padding:9px 13px;background:var(--wash);border-left:3px solid var(--blue);border-radius:0 6px 6px 0}
+  .dek .kick{font-family:var(--mono);font-size:7.4px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--blue-ink);white-space:nowrap;flex-shrink:0;padding-top:1px}
+  .dek p{font-size:11px;line-height:1.5;color:var(--ink);font-weight:600}
+  .dek p b{color:var(--blue-ink)}
+  .dek.red{border-left-color:var(--clay)} .dek.red .kick{color:var(--clay-ink)} .dek.red p b{color:var(--clay-ink)}
+  .dek.green{border-left-color:var(--green)} .dek.green .kick{color:var(--green-ink)} .dek.green p b{color:var(--green-ink)}
+  .dek.amber{border-left-color:var(--amber)} .dek.amber .kick{color:var(--amber-ink)} .dek.amber p b{color:var(--amber-ink)}
+  .dek.ink{border-left-color:var(--ink)} .dek.ink .kick{color:var(--ink)} .dek.ink p b{color:var(--ink)}
 </style>
 </head>
 <body>
 
-<!-- PAGE 1 -->
+<!-- ============ PAGE 1 : THE TEARDOWN ============ -->
 <div class="page">
-  <div class="cover">
-    <div class="eyebrow"><span class="dot"></span> Teardown 02 &middot; Zerodha Kite &middot; Indian markets</div>
-    <h1>The Order in the Dark</h1>
-    <div class="sub">A teardown of Kite's OPEN PENDING order: the state the screen reports but cannot confirm, reconciled only after you can no longer act, and a layer that makes the screen tell the truth in time.</div>
-    <div class="by"><span><b>Tanishq Choudhury</b></span><span>January 2027</span><span>Independent &middot; not affiliated with Zerodha</span><span>tanishqsolves.me</span></div>
+  <div class="mast">
+    <div>
+      <div class="brandrow">
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></span>
+        <div class="k">PRODUCT TEARDOWN<br>EQUITY TRADING &middot; INDIA</div>
+      </div>
+      <h1 class="title">The Order in the Dark</h1>
+      <div class="subtitle">where Kite reports a state it cannot confirm</div>
+    </div>
+    <div class="meta"><span class="nm">Tanishq Choudhury</span><br>Zerodha Kite &middot; tap to fill<br>January 2027<br>Eight parts</div>
+  </div>
+  <div class="toprule"></div>
+
+  <div class="dek red"><span class="kick">In one line</span><p>When the line to the exchange drops, Kite shows an order as <b>OPEN PENDING</b>, a state it cannot confirm, and reconciles the real outcome only after the close, too late to act on.</p></div>
+
+  <div class="thesis">
+    <div class="side">
+      <div class="lab">THE THESIS</div>
+      <div class="status"><span class="d"></span> STILL OPEN &middot; JAN 2027</div>
+    </div>
+    <div class="body">
+      <p><span class="lead-in">Zerodha Kite wins on the numbers it competes on:</span> scale, speed, and one of India's largest retail order books. The trouble is the one second it cannot always keep honest. When the line to the exchange drops, Kite shows your order as OPEN PENDING, a state it cannot confirm, and by its own design it reconciles the truth only after the market closes. For the entire stretch in which you could act, the screen reports a settledness it does not have. The reliability headline hides the exact moment that breaks trust.</p>
+    </div>
   </div>
 
-  <p class="lead-in">You tap Buy at 9:15. The app spins, then settles on <b>OPEN PENDING</b>. Nothing crashed. No error. Just an order that is neither clearly done nor clearly failed, in a state that looks temporary but is, for the length of the session, final in its uncertainty. It is the smallest-looking failure a trading app can produce, and one of the most expensive to get right. This is that failure, in Zerodha's own words, and the fix it points to.</p>
-
-  <div class="kite-wrap">
-    <div class="kite-row kite-head"><span>Time</span><span></span><span>Instrument</span><span style="justify-self:end">Status</span></div>
-    <div class="kite-row"><span class="mono">09:15:31</span><span class="sd buy">BUY</span><span class="in">TCS &middot; NSE</span><span class="st st-done">COMPLETE</span></div>
-    <div class="kite-row"><span class="mono">09:16:04</span><span class="sd buy">BUY</span><span class="in">RELIANCE &middot; NSE MIS</span><span class="st st-pend">OPEN PENDING</span></div>
+  <div class="sec"><span class="t">The flow, end to end</span><span class="ln"></span></div>
+  <div class="flow">
+    <div class="fstep"><div class="n">01</div><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg><div class="lb">Tap Buy</div></div>
+    <div class="fstep"><div class="n">02</div><svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg><div class="lb">Kite app</div></div>
+    <div class="fstep"><div class="n">03</div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg><div class="lb">Zerodha OMS</div></div>
+    <div class="fstep flag"><div class="n">04</div><svg viewBox="0 0 24 24"><path d="M12 2v20M5 9l7-7 7 7"/></svg><div class="lb">Exchange gateway</div><div class="mk">Line drops here</div></div>
+    <div class="fstep"><div class="n">05</div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="lb">NSE / BSE book</div></div>
+    <div class="fstep"><div class="n">06</div><svg viewBox="0 0 24 24"><path d="M12 3v5M12 3l-2 2M12 3l2 2M5 13a7 7 0 1 0 14 0"/></svg><div class="lb">Reconciled after close</div></div>
   </div>
-  <div class="klabel" style="margin-bottom:9px">The pending row sits in the same table as the settled one. Neither you nor Kite can say if you hold those shares.</div>
+  <div class="flownote"><span><b>On your screen:</b> a calm pending row, like any other order.</span><span><b>In reality:</b> the order's fate is unknown until the line is back.</span></div>
 
-  <div class="sec"><span class="t">Part 1 &mdash; 4 &middot; The problem</span><span class="ln"></span></div>
-  <div class="grid2">
-    <div class="part"><div class="pn">Part 1</div><h4>The symptom</h4><p>An ordinary market order at the open returns neither a fill nor a rejection. It returns a pending state that renders like a settled row. The app behaved; the certainty it implies is the fault.</p></div>
-    <div class="part"><div class="pn">Part 2</div><h4>What OPEN PENDING really means</h4><p>An order only truly exists at the exchange. Zerodha sits between app and exchange; when that link drops, it has sent an order into silence and does not know if it was received, accepted, rejected, or never seen. OPEN PENDING is the name for that silence. CANCEL and MODIFY PENDING are the same silence around a different request.</p></div>
-    <div class="part"><div class="pn">Part 3</div><h4>Why the screen lies by omission</h4><p>The honest content of OPEN PENDING is &ldquo;we do not know.&rdquo; It is drawn as a calm row beside orders that did confirm, with no confidence and no age. The screen does not say how long the line has been down or how stale the state is. The trader reads certainty where the system has none.</p></div>
-    <div class="part"><div class="pn">Part 4</div><h4>The after-hours gap</h4><p>Zerodha reconciles these orders against the exchange once the line is back, and runs that reconciliation outside market hours. So the truth about a 1:30 order is not set until after the close. For the whole stretch in which a trader could act on it, it does not exist on the screen.</p></div>
+  <div class="sec"><span class="t">The screen vs. the truth</span><span class="ln"></span></div>
+  <div class="row2">
+    <div class="col green">
+      <div class="ch green"><span class="pin">&#10003;</span> What the screen implies</div>
+      <ul class="tick g">
+        <li>An order placed, a row that looks as settled as the fills above it.</li>
+        <li>A position you can plan around, hedge, or exit.</li>
+        <li>A status that will surely resolve itself in a moment.</li>
+      </ul>
+    </div>
+    <div class="col red">
+      <div class="ch red"><span class="pin">&times;</span> What it cannot confirm</div>
+      <ul class="tick r">
+        <li>Whether the exchange <b>received</b> the order at all.</li>
+        <li>Whether it was <b>accepted, rejected, or never seen</b>.</li>
+        <li>How long the line has been down, or how stale this state is.</li>
+      </ul>
+    </div>
   </div>
 
-  <div class="callout">
-    <div class="q">&ldquo;When connectivity issues disconnect Zerodha from the exchange, Kite displays your orders placed during this period as OPEN PENDING, CANCEL PENDING or MODIFY PENDING.&rdquo;</div>
-    <div class="s">Zerodha Support &middot; Why does Kite display order execution time beyond market hours?</div>
+  <div class="sec"><span class="t">The flaw, and why it is so hard to catch</span><span class="ln"></span></div>
+  <div class="flaw">
+    <div class="pts">
+      <div class="pt"><div class="num">1</div><p><b>It looks temporary but is final for the session.</b> OPEN PENDING reads like a spinner that will resolve. By design it does not resolve until after the close, so its uncertainty is, for the trading day, permanent.</p></div>
+      <div class="pt"><div class="num">2</div><p><b>It happens where there is no screen.</b> The miss lives in the gap between Zerodha and the exchange, on the far side of your app. Your screen stays calm while the order's real state is unknown.</p></div>
+      <div class="pt"><div class="num">3</div><p><b>It gets filed as a network blip.</b> Outages are reported as connectivity, marked resolved, and closed. The in-session blindness, the screen reporting a state it cannot vouch for, has no stated design fix, so it stays invisible inside the story too.</p></div>
+    </div>
+    <div class="aside">
+      <div class="h">Why it actually hurts</div>
+      <ul class="tick r">
+        <li><b>The double order.</b> You retry, the first did reach the book, and now you hold twice the position.</li>
+        <li><b>The phantom cancel.</b> You cancel a filled order and believe you are flat when you are long.</li>
+        <li><b>The invisible position.</b> It filled, you cannot see it, so you cannot place a stop against it.</li>
+      </ul>
+    </div>
   </div>
 
-  <div class="grid3">
-    <div class="met"><div class="v red">3</div><div class="l">ambiguous states a live order can sit in</div><div class="s">OPEN / CANCEL / MODIFY PENDING</div></div>
-    <div class="met"><div class="v red">After close</div><div class="l">when the true outcome is reconciled</div><div class="s">outside market hours, by design</div></div>
-    <div class="met"><div class="v blue">9:15:00</div><div class="l">the second carrying the heaviest burst</div><div class="s">market open</div></div>
+  <div class="sec"><span class="t">What the numbers say</span><span class="ln"></span></div>
+  <div class="metrics">
+    <div class="mcell bad"><div class="v">3</div><div class="l">ambiguous states a live order can sit in</div><div class="s">OPEN / CANCEL / MODIFY PENDING</div></div>
+    <div class="mcell bad"><div class="v">After close</div><div class="l">when the true outcome is reconciled</div><div class="s">outside market hours, by design</div></div>
+    <div class="mcell blue"><div class="v">9:15:00</div><div class="l">the second that carries the day's heaviest burst</div><div class="s">market open</div></div>
+    <div class="mcell blue"><div class="v">Millions</div><div class="l">of orders a day, peak concentrated at the open</div><div class="s">one of India's largest brokers</div></div>
   </div>
 
-  <div class="footline">
-    <div class="src">Independent teardown by Tanishq Choudhury. Not affiliated with Zerodha. Quoted lines are from Zerodha's own support writing.</div>
-    <div class="pg">1 / 2</div>
+  <div class="sec red"><span class="t">Voice of the user &middot; documented, not invented</span><span class="ln"></span></div>
+  <div class="voice">
+    <div class="vq"><div class="q">During a major outage, orders went into the pending state and were then lapsed or cancelled; customers were told to place new ones.</div><div class="a">Inc42, Business Today &middot; 06 Oct 2025</div></div>
+    <div class="vq"><div class="q">&ldquo;Nifty 0 ho gaya.&rdquo; Kite stopped showing live prices and thousands of complaints hit Downdetector inside the first half hour.</div><div class="a">Business Today, ZeeBiz &middot; 03 Sep 2025</div></div>
+    <div class="vq"><div class="q">A trader describes an order stuck in a pending state that could not be cancelled while it hung.</div><div class="a">kite.trade developer forum</div></div>
   </div>
+  <div class="vnote">Paraphrased from public reporting and forum posts, representative rather than exhaustive. <b>The pattern is systemic:</b> Zerodha keeps a reusable status bulletin literally titled &ldquo;Open pending orders on Kite&rdquo;, posted across the years including 31 Mar 2022, 06 Oct 2025, and again 27 Nov 2025.</div>
+
+  <div class="foot"><b>Scope.</b> A critique of the handoff from tap to exchange acknowledgement. Built from Zerodha's own support docs and status bulletins, and third-party press on 2025 Kite disruptions. Quoted lines are from those sources; failure modes and the proposed design are the author's reconstruction and opinion, not a description of Zerodha's internal systems. Figures are directional.</div>
+  <div class="pgno">01 / The teardown</div>
 </div>
 
-<!-- PAGE 2 -->
+<!-- ============ PAGE 2 : THE FIX ============ -->
 <div class="page">
-  <div class="sec"><span class="t">Part 5 &middot; The three traps</span><span class="ln"></span></div>
-  <p class="lead-in" style="font-size:9.6px;margin-bottom:8px">From that one gap, three traps follow. Each is a direct consequence of acting on a state the screen could not vouch for.</p>
-  <div class="grid3">
-    <div class="trap"><div class="h">The double order</div><p>You tap again. The first one had reached the exchange. Now you hold twice the position you wanted, and Kite could not stop you, because it never knew the first order's fate.</p></div>
-    <div class="trap"><div class="h">The phantom cancel</div><p>You cancel. It had already filled. The screen still soothes you with a calm CANCEL PENDING, so you believe you are flat when you are long.</p></div>
-    <div class="trap"><div class="h">The invisible position</div><p>It filled, but you cannot see it, so you cannot place a stop against it. The one order you most need to protect is the one you do not know you hold.</p></div>
-  </div>
-
-  <div class="callout" style="margin-top:10px">
-    <div class="q">Reconciliation is done outside market hours, because doing it during the session may prevent some orders from going through.</div>
-    <div class="s">Zerodha Support, paraphrased &middot; the truth is deliberately deferred until after you can act on it</div>
-  </div>
-
-  <div class="sec"><span class="t">Part 6 &mdash; 8 &middot; Open Truth, the fix</span><span class="ln"></span></div>
-  <div class="grid2">
-    <div class="plank green"><div class="n">Plank 1 &middot; free at the exchange</div><h4>Say what you know</h4><p>Attach a confidence and an age to every order state. <b>Confirmed</b> (exchange acknowledged, and only this may look final), <b>Sent</b> (left Zerodha, clock running), <b>Unknown</b> (line down, said plainly). &ldquo;Unknown, 34s&rdquo; is safer to act on than an endless spinner.</p></div>
-    <div class="plank green"><div class="n">Plank 2 &middot; idempotency</div><h4>Never double</h4><p>One order key per attempt, carried on every submit, retry, modify and cancel, so a repeat is treated as the same order. A retry can then never create a second position, which removes the double-order trap by construction.</p></div>
-    <div class="plank green"><div class="n">Plank 3 &middot; timing</div><h4>Reconcile live</h4><p>Consume the exchange's real-time drop-copy feed during the session, so a pending order resolves in seconds and the position and margin on screen are always the reconciled truth. The machinery already exists; it just runs too late.</p></div>
-    <div class="plank"><div class="n">Guardrails &middot; the exit lane</div><h4>Know when to refuse</h4><p>Never auto-retry a market order without a human. Never lend the word <b>Complete</b> to anything unacknowledged. Roll a freeze-split parent and children into one honest status. Above all protect the exit: reserve capacity for stop-loss and square-off, rest stops at the exchange where possible, and if the exit cannot be guaranteed, say so. A slow entry is forgivable. An exit that never fired is not.</p></div>
-  </div>
-
-  <div class="sec"><span class="t">Why it is still open</span><span class="ln"></span></div>
-  <p class="part" style="padding-bottom:6px"><span style="color:var(--ink2)">Zerodha keeps a reusable status bulletin literally titled <b>&ldquo;Open pending orders on Kite&rdquo;</b>, posted across the years including 31 Mar 2022, 06 Oct 2025, and again 27 Nov 2025. Major outages through 2025 drew thousands of Downdetector complaints and public anger on X, with customers told their pending orders would lapse and to place new ones. A problem with its own reusable status template, recurring months after its last flare, is not an edge case. It is open.</span></p>
-
-  <div class="footline">
-    <div class="src">
-      Sources: Zerodha Support, &ldquo;Why is my order pending on Kite?&rdquo; and &ldquo;Why does Kite display order execution time beyond market hours?&rdquo; &middot; Zerodha status bulletins &ldquo;Open pending orders on Kite&rdquo; (31 Mar 2022, 06 Oct 2025, 27 Nov 2025) &middot; Inc42, Business Today, Benzinga (2025 Kite disruptions) &middot; kite.trade developer forum. Failure modes and the Open Truth design are the author's reconstruction and opinion from public sources, not a description of Zerodha's internal systems. Names and figures in mockups are illustrative.
+  <div class="fixhead">
+    <div>
+      <h2 class="serif">Open Truth</h2>
+      <div class="sub">say what you know, never double, reconcile in time</div>
     </div>
-    <div class="pg">2 / 2</div>
+    <span class="tag">PROPOSED</span>
   </div>
-  <div style="margin-top:8px"><span class="pill">tanishqsolves.me / writing</span></div>
+  <div class="dek green"><span class="kick">The fix in one line</span><p>Show the real state with a <b>confidence and an age</b>, carry <b>one order key</b> so a retry can never double, and reconcile live during the session. No change at the exchange, no added speed cost.</p></div>
+  <div class="fixlead">Resolve the uncertainty <b>while the trader can still act</b>, in-session, not hours later after the close. It costs nothing new at the exchange: it is a change to what the screen says, an id carried on each attempt, and a feed Zerodha can already consume. The order path stays exactly as fast as today.</div>
+
+  <div class="steps4">
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 8v4M12 16h.01"/></svg><div class="k">Every state</div><h4>Say what you know</h4><p>Attach a confidence and an age to every order. Confirmed, Sent, or Unknown, with a clock. Only Confirmed may look final.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg><div class="k">On retry</div><h4>Never double</h4><p>One order key per attempt, carried on submit, retry, modify and cancel, so a repeat is the same order and can never create a second position.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 3l-2 2M12 3l2 2M5 13a7 7 0 1 0 14 0"/></svg><div class="k">During session</div><h4>Reconcile live</h4><p>Consume the exchange drop-copy feed during the session, so a pending order resolves in seconds, not after the close.</p></div>
+    <div class="s4"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><div class="k">Always</div><h4>Guard the exit</h4><p>Reserve capacity for square-off and stop-loss, and rest stops at the exchange, so the exit survives even when entry is degraded.</p></div>
+  </div>
+
+  <div class="mock">
+    <div class="ticket">
+      <div class="th"><div><div class="sy">RELIANCE</div><div class="sd">NSE &middot; MIS</div></div><div class="sd">BUY 50</div></div>
+      <div class="tb">
+        <div class="fr"><span class="k">Order type</span><span class="v">Market</span></div>
+        <div class="fr"><span class="k">Approx value</span><span class="v">&#8377; 61,500</span></div>
+      </div>
+      <div class="state"><div class="s1">UNKNOWN &middot; 34s</div><div class="s2">Line to the exchange is down. Not confirmed. Exit is reserved.</div></div>
+    </div>
+    <div class="mt">
+      <h4 class="serif">The core move: turn a silent pending into an honest, actionable state.</h4>
+      <ul class="tick">
+        <li><b>Confirmed</b> only when the exchange acknowledged it, and only that state may look final.</li>
+        <li><b>Sent</b> shows it left Zerodha, with the clock running, so you know the state is live and thin.</li>
+        <li><b>Unknown</b> says the line is down, plainly, with an age. &ldquo;Unknown, 34s&rdquo; is safer to act on than an endless spinner.</li>
+        <li>The word <b>Complete</b> is never lent to anything an acknowledgement has not earned.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="g3 why">
+      <h3>Why it works</h3>
+      <p><b>It defends the trade when it is under threat.</b> The trader is still in the session and can still hedge, exit, or stand down.</p>
+      <p><b>It removes the traps by construction.</b> The order key kills the double order; live reconcile kills the invisible position.</p>
+      <p><b>It cuts the expensive tail.</b> Fewer disputed fills, fewer &ldquo;did my order go through&rdquo; tickets after the close.</p>
+    </div>
+    <div class="g3 kpis">
+      <h3>Metrics to move</h3>
+      <ul class="kpi">
+        <li>Unconfirmed-state dwell <span class="d dn">&darr;</span></li>
+        <li>Double-submit rate <span class="d dn">&darr;</span></li>
+        <li>In-session resolution <span class="d up">&uarr;</span></li>
+        <li>Stop-loss fire reliability <span class="d up">&uarr;</span></li>
+        <li>Post-close order disputes <span class="d dn">&darr;</span></li>
+        <li>Trust at the open, NPS <span class="d up">&uarr;</span></li>
+      </ul>
+    </div>
+    <div class="g3 risk">
+      <h3>Risks &amp; guardrails</h3>
+      <p><b>A false Confirmed is worse than Unknown.</b> Only an exchange acknowledgement earns Confirmed; everything else degrades honestly.</p>
+      <p><b>Retry storms.</b> Never auto-retry a market order; back off, cap, and keep a human in the loop.</p>
+      <p><b>Feed gaps.</b> If drop-copy is down too, hold at Unknown and protect the exit, never fake a fill.</p>
+    </div>
+  </div>
+
+  <div class="rollout blue">
+    <div class="h">Rollout, in one move</div>
+    <p>Ship it where the pain is densest: the <b>9:15 open on high-volatility scrips</b>, held against a control on double-submit rate and unconfirmed-state dwell. Start with the honest-state display and the order key, which are pure client-and-OMS changes, then add live drop-copy reconciliation. There is no new screen for the trader to learn; the order ticket simply stops lying.</p>
+  </div>
+
+  <div class="rollout amber" style="margin-top:9px">
+    <div class="h">Edge case &middot; the trader who places and walks away</div>
+    <p>They tap Buy and put the phone down. By design they do not need to watch it: the exit is reserved and any resting stop sits at the exchange, so a busy or absent trader is never left holding an unhedged, unconfirmed position.</p>
+  </div>
+
+  <div class="foot"><b>Sources.</b> Zerodha Support, &ldquo;Why is my order pending on Kite?&rdquo; and &ldquo;Why does Kite display order execution time beyond market hours?&rdquo;. Drop-copy, idempotency keys and resting exchange-side stops are standard market-infrastructure building blocks. Figures are design targets for this proposal, not Zerodha-internal measurements.</div>
+  <div class="pgno">02 / The fix</div>
+</div>
+
+<!-- ============ PAGE 3 : THE HONEST CHECK ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--clay)">
+    <div>
+      <h2 class="serif">Hasn't Zerodha already fixed this?</h2>
+      <div class="sub">four things they run nearby. each leaves the in-session blindness intact.</div>
+    </div>
+    <span class="tag red">STILL OPEN</span>
+  </div>
+  <div class="dek red"><span class="kick">The check</span><p><b>Four</b> things Zerodha already runs sit next to this problem. None stops a trader from acting on an unconfirmed state <b>during the session</b>.</p></div>
+  <div class="lead-p">Every row below is dated and sourced. The test is strict: a feature counts as a fix only if it stops a trader from acting on a state the screen cannot confirm, <b>during the session</b>, with an honest state, no risk of doubling, and a guaranteed exit. None of them does.</div>
+
+  <div class="ledger">
+    <div class="lhead"><div class="lc col-a">What Zerodha runs</div><div class="lc col-b">What it does</div><div class="lc col-c">The gap on the silent pending</div><div class="lc col-d">Dated proof it persists</div></div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">Multiple exchange leased lines</div><div class="date">Infrastructure</div></div>
+      <div class="lc col-b"><div class="txt">Several physical connections to the exchange, so one line failing need not stop trading.</div></div>
+      <div class="lc col-c"><div class="txt">Lowers how often the line drops, not what the screen shows when it does. The pending state and the double-order trap are unchanged.</div></div>
+      <div class="lc col-d"><div class="proof">Despite multiple connections, a line disconnection still pushed orders into pending. <b>Inc42, Oct 2025.</b></div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">After-hours reconciliation</div><div class="date">Current design</div></div>
+      <div class="lc col-b"><div class="txt">Matches pending orders against the exchange once the line is back, and corrects the record.</div></div>
+      <div class="lc col-c"><div class="txt">Resolves the truth, but by design after the close, exactly when the trader can no longer act on it. The whole harm window is untouched.</div></div>
+      <div class="lc col-d"><div class="proof">Execution time stamped beyond market hours. <b>Zerodha Support doc.</b></div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">Status bulletins</div><div class="date">Recurring</div></div>
+      <div class="lc col-b"><div class="txt">Tells all users an incident is in progress and later marks it resolved.</div></div>
+      <div class="lc col-c"><div class="txt">A broadcast, not a per-order truth. It does not change the state on the ticket, nor stop a retry from doubling a position.</div></div>
+      <div class="lc col-d"><div class="proof">Same titled bulletin posted Mar 2022, Oct 2025, <b>Nov 2025</b>.</div></div>
+    </div>
+    <div class="lrow">
+      <div class="lc col-a"><div class="ship">SEBI SCORES path</div><div class="date">Recourse</div></div>
+      <div class="lc col-b"><div class="txt">A regulated channel to file a complaint after an order goes wrong.</div></div>
+      <div class="lc col-c"><div class="txt">Recourse after the harm, not prevention in the moment. It presumes the loss has already happened.</div></div>
+      <div class="lc col-d"><div class="proof">Complaint path described on Zerodha's disclosures page.</div></div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="vk">Verdict</div>
+    <p>None of these touches the core case: a trader acting on a state the screen reports but <b>cannot confirm</b>, in the one stretch of time when acting still matters. Zerodha has made its lines more redundant and its incidents more visible, yet the silent pending still ends the same way, a screen that implies a settledness it does not have and a truth deferred to after the close. <b>As of January 2027 the gap is open,</b> <span class="fix">which is exactly the gap Open Truth closes.</span></p>
+  </div>
+
+  <div class="readcols">
+    <div class="card"><div class="h">How to read this page</div><p>Adjacent features are not strawmen. Redundant lines are why Kite stays up as often as it does, and the reconciliation is genuinely how the record gets corrected. The point is narrower and fairer: none was built to govern the moment a paid-for order sits in a state the screen cannot vouch for.</p></div>
+    <div class="card"><div class="h">Why the flaw survives good infra</div><p>More lines shrink how often the drop happens; they do not change what the screen says inside it. The fix has to live at the point of failure, the trader reading an unconfirmed state at the open, which is precisely where Open Truth acts and where none of the shipped features reach.</p></div>
+  </div>
+
+  <div class="foot"><b>Sources, this page.</b> Multiple-lines and line-drop behaviour: Inc42, Outlook Business, ETtech (Oct 2025). Reconciliation and execution time: Zerodha Support docs. Recurring bulletins: zerodha.com status bulletins (Mar 2022, Oct 2025, Nov 2025). Complaint path: Zerodha disclosures. Reports are paraphrased and figures are third-party and directional.</div>
+  <div class="pgno">03 / Still open</div>
+</div>
+
+<!-- ============ PAGE 4 : NO DEAD ENDS ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--amber)">
+    <div>
+      <h2 class="serif">What if the feed is down too?</h2>
+      <div class="sub">covering the worst case, when even the live reconcile cannot see the book</div>
+    </div>
+    <span class="tag" style="background:var(--amber)">EDGE CASE</span>
+  </div>
+  <div class="dek amber"><span class="kick">The worst case</span><p>If the line and the feed are both down, the screen still cannot lie: it shows <b>Unknown</b>, blocks the double, and keeps the exit alive.</p></div>
+  <div class="lead-p">Open Truth leans on two things being reachable: the order path and the exchange drop-copy feed. The honest question is what happens when both are blind at once. The answer is not a single clever trick; it is <b>depth</b>, a ladder where each rung still protects the trader when the rung above it fails.</div>
+
+  <div class="row2" style="margin-top:9px">
+    <div class="col green">
+      <div class="ch green"><span class="pin">&#10003;</span> The sharper default</div>
+      <p style="font-size:9.8px;color:var(--ink2);line-height:1.46">Even with nothing to reconcile, confidence-and-age already changes behaviour. A trader who sees &ldquo;Unknown, 34s, exit reserved&rdquo; makes a different, safer decision than one watching a spinner that implies all is well.</p>
+    </div>
+    <div class="col red">
+      <div class="ch red"><span class="pin">&times;</span> The catch you caught</div>
+      <p style="font-size:9.8px;color:var(--ink2);line-height:1.46">If the line and the drop-copy feed are both down, no layer can manufacture a confirmation. The one thing the system must never do is guess a fill. So the worst case has to degrade to something honest and survivable, not to a fake Complete.</p>
+    </div>
+  </div>
+
+  <div class="sec"><span class="t">Defense in depth</span><span class="ln"></span></div>
+  <div class="ledger">
+    <div class="lhead"><div class="lc col-h">Layer</div><div class="lc col-w">What it does, so a line-and-feed blackout is still covered</div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Degrade, never fake</div><div class="date">the floor</div></div><div class="lc col-w"><div class="txt">Show Unknown with an age. The screen never renders an unconfirmed order as Complete, so the trader is never misled into inaction.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">One order key</div><div class="date">idempotency</div></div><div class="lc col-w"><div class="txt">Retries carry the same key, so even while blind a trader cannot double a position. Safety here does not depend on seeing the book.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Reserve the exit</div><div class="date">capacity</div></div><div class="lc col-w"><div class="txt">Square-off and stop-loss capacity is held back from normal order flow, so the exit path is alive precisely when entry is degraded.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Rest stops at the exchange</div><div class="date">reach</div></div><div class="lc col-w"><div class="txt">A stop-loss sits at the exchange, not in the app, so it can fire on the book even when Zerodha's view of it is blind.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Honest refusal floor</div><div class="date">last resort</div></div><div class="lc col-w"><div class="txt">If the exit cannot be guaranteed, the system says so plainly rather than implying safety. The worst case is a clear warning, not a silent loss.</div></div></div>
+  </div>
+
+  <div class="rollout green" style="margin-top:12px">
+    <div class="h">Why the gap nearly closes</div>
+    <p>Honest degradation removes the misleading Complete, the order key removes doubling, reserved capacity keeps the exit alive, and a resting exchange-side stop reaches the book when the app cannot. For a trader to still be harmed silently, the line, the feed, the reserved exit and the resting stop must all fail in the same window, and even then the screen is telling the truth about what it cannot see. What remains is a warning, not a surprise after the close.</p>
+  </div>
+
+  <div class="note"><b>Note.</b> This rides on infrastructure that already exists: exchange drop-copy feeds, idempotency keys at the OMS, and resting stop orders at NSE and BSE. The new work is the honest client state and the reserved exit capacity. Thresholds are design targets, not Zerodha-internal measurements.</div>
+  <div class="pgno">04 / No dead ends</div>
+</div>
+
+<!-- ============ PAGE 5 : CONCURRENCY ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--ink)">
+    <div>
+      <h2 class="serif">The 9:15 thundering herd</h2>
+      <div class="sub">holding the promise in the one second that carries the day's heaviest burst</div>
+    </div>
+    <span class="tag ink">SYSTEMS</span>
+  </div>
+  <div class="dek ink"><span class="kick">At the open</span><p>The heaviest burst of the day lands in <b>one second</b>. One order key plus admission control hold the promise without a retry storm.</p></div>
+  <div class="lead-p">At the open, a huge share of the day's orders arrives in the same few seconds. A naive &ldquo;time out, then retry&rdquo; turns every slow order into two, and a degraded link into a stampede. The fix lives at the data layer: make each attempt <b>idempotent</b>, and shape the burst honestly instead of amplifying it. The patterns below are standard at this scale; the budgets are design targets.</div>
+
+  <div class="twocol">
+    <div class="ecard b"><div class="eh">One key, one order</div><p>Each attempt carries an <b>order key</b>, a receipt for that intent. The OMS dedupes on it, so a double-tap, a client retry or a reconnection replay decrements intent exactly once. The request that the exchange acknowledges wins; a repeat with the same key is recognised as the same order, never a second position.</p></div>
+    <div class="ecard b"><div class="eh">Admission control</div><p>When the gateway is saturated, queue honestly. Show the order as <b>Sent, queued</b> with its position, rather than dropping it into a silent pending. The trader sees a true &ldquo;waiting, here is where you are,&rdquo; not a settled-looking row that cannot be vouched for.</p></div>
+  </div>
+  <div class="twocol" style="margin-top:9px">
+    <div class="ecard"><div class="eh n">Backpressure, not a retry storm</div><p>Never auto-retry a market order. Under load, apply exponential, capped backoff on the client, and keep a human in the loop for anything that could change the fill. The system absorbs the burst by slowing honestly, not by multiplying it.</p></div>
+    <div class="ecard"><div class="eh n">Reconcile on reconnect</div><p>When the line returns, replay is idempotent: the drop-copy feed and the order key together mean re-submitted intents collapse to one. The reconnection itself never becomes a second stampede of duplicate orders.</p></div>
+  </div>
+
+  <div class="rollout blue" style="margin-top:12px">
+    <div class="h">The single idea</div>
+    <p>Concurrency safety and the honest-state display are the same mechanism seen twice. An order key makes a repeat recognisable, which is what lets the screen say <b>Sent</b> or <b>Unknown</b> truthfully instead of guessing, and what lets a retry be safe. Get the key right and both the double-order trap and the silent pending lose their teeth.</p>
+  </div>
+
+  <div class="note"><b>Note.</b> Idempotency keys, admission control and backpressure are standard building blocks for high-throughput order systems. The numbers and thresholds here are engineering design targets for this proposal, not Zerodha-internal measurements.</div>
+  <div class="pgno">05 / Concurrency</div>
+</div>
+
+<!-- ============ PAGE 6 : UNDER LOAD ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--ink)">
+    <div>
+      <h2 class="serif">Honest under load</h2>
+      <div class="sub">the degradation ladder, and who each rung protects</div>
+    </div>
+    <span class="tag ink">SYSTEMS</span>
+  </div>
+  <div class="dek ink"><span class="kick">Under load</span><p>Every way the open can fail resolves to the same contract: <b>honest state, no double, guaranteed exit</b>.</p></div>
+  <div class="lead-p">The test of the design is not the happy path; it is every way the open can go wrong. In each case the rule is the same: the screen tells the truth about what it knows, a retry never doubles, and the exit survives. The table is the contract.</div>
+
+  <div class="ledger">
+    <div class="lhead"><div class="lc col-h">Case</div><div class="lc col-w">How it resolves</div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Double-tap or retry</div><div class="date">duplicate</div></div><div class="lc col-w"><div class="txt">The order key dedupes the request, so intent moves exactly once and no second position is created.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Line drops mid-order</div><div class="date">the silent pending</div></div><div class="lc col-w"><div class="txt">State flips to <b>Unknown</b> with an age, not a calm pending row. The exit is reserved and the trader can stand down honestly.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Freeze-limit split</div><div class="date">parent / children</div></div><div class="lc col-w"><div class="txt">A large order split into child orders is rolled into one honest parent status, not several rows the trader has to reconcile by eye.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Market vs. limit</div><div class="date">retry policy</div></div><div class="lc col-w"><div class="txt">A market order is never auto-retried; a limit order can rest at the exchange, where it is safe to wait and the key prevents a duplicate.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Reconnection storm</div><div class="date">replay</div></div><div class="lc col-w"><div class="txt">Drop-copy plus the order key collapse re-sent intents to one. Coming back online does not become a second wave of orders.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Line and feed both down</div><div class="date">worst case</div></div><div class="lc col-w"><div class="txt">Honest refusal floor: show Unknown, protect the reserved exit and the resting stop, and never imply a fill that cannot be confirmed.</div></div></div>
+  </div>
+
+  <div class="rollout amber" style="margin-top:12px">
+    <div class="h">The one thing it never does</div>
+    <p>Under every rung of load, the system never lends the word <b>Complete</b> to an order an acknowledgement has not earned, and never auto-retries a market order into the book. Those two refusals are what make the states it does show trustworthy.</p>
+  </div>
+
+  <div class="note"><b>Note.</b> The cases are the standard failure modes of order routing at the open. Behaviour described degrades, under the worst contention, to an honest Unknown and a protected exit rather than today's silent pending. Thresholds are design targets, not Zerodha-internal measurements.</div>
+  <div class="pgno">06 / Under load</div>
+</div>
+
+<!-- ============ PAGE 7 : BUILD REALITY ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--blue)">
+    <div>
+      <h2 class="serif">Will it add latency, or risk?</h2>
+      <div class="sub">the backend cost of Open Truth, and why it adds no tap-to-acknowledgement time</div>
+    </div>
+    <span class="tag blue">ENGINEERING</span>
+  </div>
+  <div class="dek green"><span class="kick">The cost</span><p><b>One</b> id check on the order path, plus a feed that runs beside it. <b>No</b> added tap-to-acknowledgement time, on infrastructure Zerodha already operates.</p></div>
+  <div class="lead-p">The design keeps the hot path a single fast write and pushes reconciliation onto a feed that runs beside it, on infrastructure Zerodha already operates. The live order path is an id check and a state write, not a new computation, so the tap-to-acknowledgement time stays what it is today. Numbers below are engineering design targets.</div>
+
+  <div class="twocol">
+    <div class="ecard b"><div class="eh">On the hot path &middot; cheap</div><p>Placing an order does one extra thing: stamp and check an <b>order key</b>, a single indexed write. The state the client renders, Confirmed, Sent or Unknown with an age, is one field on the order, not a query. No model, no join, no synchronous reconciliation on the buyer's path.</p></div>
+    <div class="ecard b"><div class="eh">Beside the path &middot; async</div><p>A <b>drop-copy consumer</b> reads the exchange's real-time feed and reconciles pending orders as acknowledgements arrive, updating the state field out of band. The trader's request never waits on it; it only ever makes the screen more truthful, faster.</p></div>
+  </div>
+
+  <div class="sec"><span class="t">The backend effort, precisely</span><span class="ln"></span></div>
+  <div class="ledger">
+    <div class="lhead"><div class="lc col-h">Component</div><div class="lc col-w">What to build, and where it hooks</div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Order-key service</div><div class="date">OMS</div></div><div class="lc col-w"><div class="txt">Mint one id per attempt; dedupe submit, retry, modify and cancel on it at the order manager.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Drop-copy consumer</div><div class="date">exchange feed</div></div><div class="lc col-w"><div class="txt">Ingest the real-time FIX drop-copy stream and reconcile pending orders in-session, updating state as acks land.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">State + confidence field</div><div class="date">order record</div></div><div class="lc col-w"><div class="txt">One field per order carrying state and last-known age, written by the OMS and the consumer, read by the client.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Exit reservation</div><div class="date">risk / margin</div></div><div class="lc col-w"><div class="txt">Hold back square-off and stop capacity from normal flow; rest stops at the exchange where the product allows.</div></div></div>
+    <div class="lrow"><div class="lc col-h"><div class="ship">Honest client model</div><div class="date">Kite app</div></div><div class="lc col-w"><div class="txt">Render Confirmed, Sent and Unknown with an age; never show Complete without an acknowledgement.</div></div></div>
+  </div>
+
+  <div class="rollout green" style="margin-top:11px">
+    <div class="h">It reuses what Zerodha already runs</div>
+    <p>Exchange <b>drop-copy</b> is standard market infrastructure that brokers already receive; <b>idempotency keys</b> and resting exchange-side stops are established patterns. The added real-time load is one id check per order and a read-side field, so it fits existing capacity rather than adding a new synchronous system on the order path.</p>
+  </div>
+
+  <div class="note"><b>Note.</b> Figures are engineering design targets for this proposal, not Zerodha-internal measurements. The architecture maps onto systems a broker at this scale already operates, an order manager, exchange connectivity with drop-copy, and risk and margin, which is why the added path latency is small and the exit is protected by the reservation.</div>
+  <div class="pgno">07 / The build</div>
+</div>
+
+<!-- ============ PAGE 8 : PROOF OF WORK ============ -->
+<div class="page">
+  <div class="fixhead" style="border-bottom-color:var(--green)">
+    <div>
+      <h2 class="serif">Where it earns its place</h2>
+      <div class="sub">the cases Open Truth is built for, and the ones where refusing to act is the feature</div>
+    </div>
+    <span class="tag">USE CASES</span>
+  </div>
+  <div class="dek green"><span class="kick">Where it counts</span><p>Sharpest at the <b>9:15</b> market order, the freeze-limit split, the cancel race, and the exit under a flaky line. It also knows when to refuse.</p></div>
+  <div class="lead-p">Not every pending order is equal. Open Truth is sharpest exactly where the uncertainty is most expensive and a trader still has room to act. Four cases where it earns its keep, and the line where standing down is the design working, not a gap in it.</div>
+
+  <div class="sec green"><span class="t">Where it excels</span><span class="ln"></span></div>
+  <div class="grid3" style="grid-template-columns:1fr 1fr">
+    <div class="ecard g"><div class="eh">The 9:15 market order</div><p>The open, heaviest load, a market order that goes pending. Honest state plus the order key let the trader wait or exit without risking a double, where today they guess and often double.</p></div>
+    <div class="ecard g"><div class="eh">The freeze-limit split</div><p>A large order broken into child orders during a fast move. One honest parent status replaces a scatter of rows, so the trader knows their true exposure at a glance.</p></div>
+    <div class="ecard g"><div class="eh">The cancel race</div><p>You cancel as it fills. Live reconcile resolves the race in-session, so the screen shows the real outcome instead of soothing you with a phantom CANCEL PENDING.</p></div>
+    <div class="ecard g"><div class="eh">The exit under degradation</div><p>The line is flaky but you need out. The reserved exit and a resting exchange-side stop fire on the book even as entry is blind, which is the case that most deserves a guarantee.</p></div>
+  </div>
+
+  <div class="sec red"><span class="t">Where it deliberately refuses</span><span class="ln"></span></div>
+  <div class="rollout" style="background:var(--clay-wash);border-color:var(--clay-bd);border-left-color:var(--clay)">
+    <div class="h" style="color:var(--clay-ink)">Standing down is the guardrail working</div>
+    <p>Open Truth never auto-retries a market order, never calls an unconfirmed order Complete, and never hides an Unknown behind a calm row. Where it cannot guarantee the exit, it says so rather than imply safety. Those refusals are not gaps; they are why the states it does show can be trusted.</p>
+  </div>
+
+  <div class="sec"><span class="t">Prior art, and why this shape is different</span><span class="ln"></span></div>
+  <div class="ecard"><div class="eh n">The pieces are proven; the shape is not</div><p>Exchange drop-copy, idempotency keys, and at-least-once delivery with dedupe are established infrastructure across trading systems. What is missing is the trader-facing half: turning that machinery into an <b>honest on-screen state with an age</b> and a <b>guaranteed exit</b>, resolved in-session rather than reconciled after the close. Open Truth keeps the proven mechanics and reshapes them around the one thing a trader needs at the open, to know what they actually hold while they can still act on it.</p></div>
+
+  <div class="foot"><b>Note.</b> The use cases are illustrative scenarios for this proposal, and the prior-art references are general industry practice, not Zerodha-internal data. The guardrail that refuses to guess is what earns trust in the states the system does show. &middot; tanishqsolves.me / writing</div>
+  <div class="pgno">08 / Proof of work</div>
 </div>
 
 </body>

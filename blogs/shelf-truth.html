@@ -1461,7 +1461,7 @@
         slots.push({el:qc,who:qc.querySelector('.qc-who'),got:qc.querySelector('.qc-got'),pop:qc.querySelector('.swappop'),pt:qc.querySelector('.sp-b'),busy:false});
       }
     }
-    function clearSlot(s){s.el.className='qc';s.who.textContent='';s.got.textContent='';s.pop.classList.remove('show');}
+    function clearSlot(s){s.busy=false;s.el.className='qc';s.who.textContent='';s.got.textContent='';s.pop.classList.remove('show');}
     var TW=17;
     function flyTo(slot,kind,cb){
       var sr=stage.getBoundingClientRect(),hr=srcNum.getBoundingClientRect(),br=slot.el.getBoundingClientRect();

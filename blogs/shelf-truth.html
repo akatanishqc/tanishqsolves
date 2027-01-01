@@ -644,6 +644,15 @@
     .chain{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
     .chain .rung{flex:0 0 46%}.chain .carrow{flex:0 0 18px}
   }
+  /* phone: stop side-label boxes from cramping their text, tidy stray connectors */
+  @media (max-width:560px){
+    .takeaway{flex-direction:column;gap:7px}
+    .takeaway .tk{padding-top:0}
+    .pipe .plink{display:none}
+    .pipe{gap:14px 16px}
+    footer .by{text-align:left}
+    footer .top{gap:20px}
+  }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .js .rv{opacity:1!important;transform:none!important;transition:none!important}

@@ -973,6 +973,7 @@
     placeBtn.classList.toggle('btn-sell',side==='sell');
     placeBtn.classList.toggle('btn-buy',side==='buy');
     sideLbl.textContent=side.toUpperCase();
+    retryBtn.textContent=side==='sell'?'Tap Sell again':'Tap Buy again';
   });
   function resetFlow(){
     olines.forEach(function(l){l.classList.remove('show');});
@@ -992,7 +993,8 @@
       ores.className='oresult pend show';
       oresTag.textContent='OPEN PENDING';
       oresTitle.textContent='The exchange went quiet';
-      oresBody.innerHTML='Your order is <b>OPEN PENDING</b>. Zerodha lost its line to the exchange and does not yet know whether your order was accepted, rejected, or never seen. By design, this is reconciled after the close. So: are you holding 50 shares right now? Neither you nor your screen can say. What do you do?';
+      var pendQ=side==='sell'?'did your 50 shares just sell, or not?':'are you holding 50 shares right now?';
+      oresBody.innerHTML='Your order is <b>OPEN PENDING</b>. Zerodha lost its line to the exchange and does not yet know whether your order was accepted, rejected, or never seen. By design, this is reconciled after the close. So: '+pendQ+' Neither you nor your screen can say. What do you do?';
       nextrow.style.display='flex';
       placeBtn.disabled=false;
       hintline.textContent='You have two honest options, and both are bad. Try one.';
@@ -1002,8 +1004,13 @@
   retryBtn.addEventListener('click',function(){
     ores.className='oresult bad show';
     oresTag.textContent='DOUBLED';
-    oresTitle.textContent='You may now hold 100 shares';
-    oresBody.innerHTML='You sent a second order. If the first one did reach the exchange, you now hold <b>100 shares, not 50</b>. Kite could not stop you, because it never knew the first order\'s fate. The retry felt safe. It was the trap.';
+    if(side==='sell'){
+      oresTitle.textContent='You may have sold 100 shares';
+      oresBody.innerHTML='You sent a second order. If the first one did reach the exchange, you just <b>sold 100 shares, not 50</b>, leaving you short the 50 you never meant to part with. Kite could not stop you, because it never knew the first order\'s fate. The retry felt safe. It was the trap.';
+    } else {
+      oresTitle.textContent='You may now hold 100 shares';
+      oresBody.innerHTML='You sent a second order. If the first one did reach the exchange, you now hold <b>100 shares, not 50</b>. Kite could not stop you, because it never knew the first order\'s fate. The retry felt safe. It was the trap.';
+    }
     nextrow.style.display='none';
     hintline.textContent='This is the double-order trap. Chapter 3 closes it with an order key.';
   });

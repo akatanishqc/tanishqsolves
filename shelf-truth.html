@@ -353,7 +353,7 @@
 
     <div class="pull reveal">
       <div class="q">A silent deadlock stalled the inventory replenishment jobs. No error, no crash, just infinite waiting.</div>
-      <div class="src">Paraphrased from "How a Deadlock Froze Blinkit's Supply Chain," by Ratul Dawar, on <a href="https://lambda.blinkit.com/how-a-deadlock-froze-blinkits-supply-chain-4b7c4d6d4a3f">Lambda by Blinkit</a>. Verify the byline on the live post.</div>
+      <div class="src">Paraphrased from "How a Deadlock Froze Blinkit's Supply Chain" on <a href="https://lambda.blinkit.com/how-a-deadlock-froze-blinkits-supply-chain-4b7c4d6d4a3f">Lambda by Blinkit</a>, Blinkit's engineering blog.</div>
     </div>
 
     <p class="lead reveal narrow">The query engine ran SQL over Hudi tables through Trino. A pool of producer threads listed file partitions into a fixed-size queue, and under one condition the whole thing locked, waiting on itself forever. They traced it to an open-source bug and fixed it upstream. Good engineering. But look at the shape of the failure.</p>

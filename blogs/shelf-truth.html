@@ -117,6 +117,14 @@
   .walkmap a .d{color:var(--yellow-deep);font-weight:800}
   .walkmap a:hover{background:#fff7db}
 
+  /* trailer */
+  .trailer{padding-bottom:18px}
+  .trailer .teyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:15px}
+  .trailer .teyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--yellow-deep)}
+  .vidframe{margin:0;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--ink);box-shadow:var(--shadow)}
+  .vidframe video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink)}
+  .vidframe figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.5;padding:12px 16px;background:var(--paper);border-top:1px solid var(--line)}
+
   /* product tile (Blinkit style) */
   .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
   .tile .img{height:120px;border-radius:12px;background:linear-gradient(135deg,#fff3c4,#ffe79a);display:grid;place-items:center;position:relative;overflow:hidden}
@@ -696,6 +704,20 @@
     </div>
   </div>
 </header>
+
+<!-- ========== TRAILER ========== -->
+<section class="sec-white trailer rv">
+  <div class="wrap">
+    <span class="teyebrow"><span class="dot"></span>Watch &middot; the 20-second version</span>
+    <figure class="vidframe">
+      <video controls preload="metadata" playsinline poster="shelf-truth-trailer.jpg">
+        <source src="shelf-truth-trailer.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="shelf-truth-trailer.mp4">Download the trailer (MP4)</a>.
+      </video>
+      <figcaption>A motion-graphics recap of the whole teardown, built from the same figures. Has a short soundtrack, so press play.</figcaption>
+    </figure>
+  </div>
+</section>
 
 <!-- ========== CHAPTER 1 : ORDER IT ========== -->
 <section class="sec-white" id="order">

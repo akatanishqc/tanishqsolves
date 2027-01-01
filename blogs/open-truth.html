@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Open Truth</title>
+<meta name="description" content="An interactive teardown of Zerodha Kite's OPEN PENDING order problem: the order you cannot see, and a layer that makes the screen tell the truth while you can still act on it." />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Open Truth :: Zerodha-familiar light theme. blue signature, green=confirmed/fix, red=problem.
+     a four-chapter walkthrough: place the order, behind the screen, the fix, the system. interactive throughout. */
+  :root{
+    --blue:#387ed1; --blue-deep:#2f6cb6; --blue-tint:#eaf3fc; --blue-line:#bcd9f2; --blue-ink:#1f5fa8;
+    --ink:#111823; --ink2:#3c4755; --muted:#76818f; --faint:#a7b2bf;
+    --paper:#ffffff; --bg:#f6f9fd; --cream:#eef4fb; --line:#e4ebf4; --line2:#d2deec;
+    --green:#169a54; --green-deep:#0f7d42; --green-tint:#e7f6ee; --green-line:#bde6cd;
+    --red:#e0443e; --red-tint:#fdeceb; --red-line:#f4ccca; --red-ink:#b5271f;
+    --amber:#c98a1a; --amber-tint:#fdf3e1; --amber-line:#ecd6a6;
+    --disp:'Plus Jakarta Sans',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --wrap:1080px;
+    --shadow:0 18px 40px -22px rgba(20,34,60,.30);
+    --shadow-sm:0 8px 20px -14px rgba(20,34,60,.32);
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  ::selection{background:var(--blue);color:#fff}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+  .narrow{max-width:740px}
+  h1,h2,h3,h4{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+  h2{font-size:clamp(28px,4.8vw,46px)}
+  h3{font-size:clamp(20px,2.8vw,27px);letter-spacing:-.015em}
+  .lead{font-size:clamp(17px,2vw,21px);line-height:1.5;color:var(--ink2);font-weight:400}
+  p{color:var(--ink2)}
+  strong{font-weight:700;color:var(--ink)}
+  .tnum{font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--mono)}
+
+  .prog{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--blue);z-index:100}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;justify-content:space-between;align-items:center;
+    padding:12px 24px;background:var(--blue);border-bottom:2px solid var(--blue-deep)}
+  .topbar a{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;text-decoration:none;color:#fff;
+    display:inline-flex;align-items:center;gap:7px}
+  .topbar .r{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#d6e8fa;font-weight:600}
+
+  section{position:relative;padding:clamp(56px,9vh,104px) 0}
+  .sec-cream{background:var(--cream)}
+  .sec-white{background:var(--paper)}
+  .sec-line{border-top:1px solid var(--line)}
+  section[id],div[id]{scroll-margin-top:66px}
+
+  .chapter{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+  .chapter .cn{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--blue);border:1px solid var(--blue-deep);border-radius:999px;padding:6px 13px;white-space:nowrap}
+  .chapter .cl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .chapter .ln{height:1px;flex:1;background:var(--line2)}
+
+  .hint{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--line2);border-radius:999px;padding:6px 12px;background:var(--paper)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--disp);font-weight:700;
+    font-size:15px;border-radius:12px;padding:12px 20px;border:1.5px solid transparent;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn-b{background:var(--blue);color:#fff;border-color:var(--blue-deep);box-shadow:0 3px 0 var(--blue-deep)}
+  .btn-b:hover{background:var(--blue-deep)}
+  .btn-g{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-deep)}
+  .btn-g:hover{background:var(--green-deep)}
+  .btn-o{background:#fff;color:var(--blue-ink);border-color:var(--blue-line)}
+  .btn-o:hover{background:var(--blue-tint)}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line2)}
+  .btn-ghost:hover{background:var(--cream)}
+  .btn-danger{background:#fff;color:var(--red-ink);border-color:var(--red-line)}
+  .btn-danger:hover{background:var(--red-tint)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .btn-sm{font-size:13px;padding:9px 14px;border-radius:10px}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm)}
+  .card p{color:var(--ink2);font-size:15.5px;line-height:1.52}
+  .card p b,.card li b{color:var(--ink);font-weight:600}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+
+  ul.tk{list-style:none}
+  ul.tk li{position:relative;padding-left:20px;margin-bottom:9px;color:var(--ink2);font-size:15px;line-height:1.5}
+  ul.tk li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  ul.tk.g li::before{background:var(--green)}ul.tk.r li::before{background:var(--red)}ul.tk.b li::before{background:var(--blue)}
+
+  .js .rv{opacity:0;transform:translateY(16px)}
+  .js .rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+
+  /* hero */
+  .hero{background:var(--blue);padding-top:104px;padding-bottom:0;overflow:hidden;position:relative}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--bg);
+    clip-path:polygon(0 100%,100% 100%,100% 0)}
+  .hero .wrap{position:relative;z-index:2;padding-bottom:92px;max-width:880px}
+  .hero .eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#d6e8fa;display:inline-flex;align-items:center;gap:9px}
+  .hero .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#fff}
+  .hero h1{font-size:clamp(54px,11vw,118px);font-weight:800;letter-spacing:-.04em;line-height:.9;margin:20px 0 0;color:#fff}
+  .hero .thesis{margin-top:24px;font-size:clamp(17px,2.1vw,22px);line-height:1.5;color:#eaf3fc;max-width:660px}
+  .hero .thesis b{color:#fff;font-weight:700}
+  .hero .by{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;font-family:var(--mono);font-size:12px;color:#cfe3f8}
+  .hero .by .nm{color:#fff;font-weight:600}
+  .hero .cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .hero .btn-b{background:#fff;color:var(--blue-ink);border-color:#fff;box-shadow:0 3px 0 #bcd9f2}
+  .hero .btn-b:hover{background:#eaf3fc}
+  .hero .btn-o{background:transparent;color:#fff;border-color:#8fc0ec}
+  .hero .btn-o:hover{background:rgba(255,255,255,.12)}
+  .walkmap{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}
+  .walkmap a{font-family:var(--mono);font-size:12px;font-weight:600;text-decoration:none;color:#fff;background:rgba(255,255,255,.12);border:1px solid #8fc0ec;border-radius:11px;padding:10px 14px;display:inline-flex;gap:8px;align-items:center;transition:background .15s}
+  .walkmap a .d{color:#bfe0ff;font-weight:800}
+  .walkmap a:hover{background:rgba(255,255,255,.2)}
+
+  /* order ticket (chapter 1) */
+  .order-grid{display:grid;grid-template-columns:320px 1fr;gap:30px;align-items:stretch}
+  .ticket{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .ticket .thead{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--green);color:#fff}
+  .ticket .thead.sell{background:var(--red)}
+  .ticket .thead .sy{font-family:var(--disp);font-weight:800;font-size:16px}
+  .ticket .thead .ex{font-family:var(--mono);font-size:10px;opacity:.9;letter-spacing:.06em}
+  .ticket .tbody{padding:16px}
+  .ticket .seg{display:flex;gap:5px;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:13px}
+  .ticket .seg button{flex:1;font-family:var(--mono);font-size:11px;font-weight:600;padding:8px 6px;border:0;background:transparent;border-radius:7px;color:var(--muted);letter-spacing:.03em}
+  .ticket .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+  .ticket .frow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+  .ticket .frow .k{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .ticket .frow .v{font-family:var(--disp);font-weight:700;font-size:15px}
+  .ticket .place{margin:14px 16px 16px;display:block}
+  .ostatus{margin-top:2px;display:flex;flex-direction:column;gap:9px}
+  .oline{display:flex;align-items:center;gap:11px;font-size:14px;color:var(--ink2);opacity:0;transform:translateY(6px);transition:opacity .35s cubic-bezier(.33,1,.68,1),transform .35s cubic-bezier(.33,1,.68,1)}
+  .oline.show{opacity:1;transform:none}
+  .oline .oi{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--green-tint);color:var(--green-deep);border:1px solid var(--green-line)}
+  .oline.wait .oi{background:var(--amber-tint);color:var(--amber);border-color:var(--amber-line)}
+  .oline.bad .oi{background:var(--red-tint);color:var(--red-ink);border-color:var(--red-line)}
+  .oline .oi svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .oline .spin{width:13px;height:13px;border:2px solid var(--amber-line);border-top-color:var(--amber);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .oresult{margin-top:16px;border-radius:13px;padding:16px 17px;border:1px solid var(--line);background:var(--cream);display:none}
+  .oresult.show{display:block;animation:fade .3s ease}
+  .oresult.pend{background:var(--amber-tint);border-color:var(--amber-line)}
+  .oresult.bad{background:var(--red-tint);border-color:var(--red-line)}
+  .oresult.good{background:var(--green-tint);border-color:var(--green-line)}
+  .oresult .h{font-family:var(--disp);font-weight:800;font-size:17px;color:var(--amber);display:flex;align-items:center;gap:9px}
+  .oresult.bad .h{color:var(--red-ink)}.oresult.good .h{color:var(--green-deep)}
+  .oresult .tagp{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:6px;background:#fff;border:1px solid var(--amber-line);color:var(--amber)}
+  .oresult p{font-size:14px;color:var(--ink2);margin-top:8px;line-height:1.55}
+  .oresult .nextrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+  /* pipeline */
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow-sm)}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .panel-head .ttl{font-family:var(--disp);font-weight:700;font-size:16px}
+  .pipe{display:flex;align-items:flex-start;gap:0;flex-wrap:wrap;justify-content:center}
+  .pnode{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;flex:1;min-width:88px}
+  .pnode .nb{width:58px;height:58px;border-radius:14px;border:1.5px solid var(--line2);background:var(--cream);display:grid;place-items:center;color:var(--ink2);transition:all .18s;position:relative}
+  .pnode .nb svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .pnode.frozen .nb{border-color:var(--red);color:var(--red-ink);background:var(--red-tint)}
+  .pnode .lb{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.35}
+  .pnode.frozen .lb{color:var(--red-ink);font-weight:600}
+  .plink{flex:0 0 30px;height:3px;background:var(--green);border-radius:3px;margin-top:28px;position:relative;overflow:hidden}
+  .plink.dead{background:#e3b3b0;background-image:repeating-linear-gradient(90deg,transparent,transparent 4px,#fff 4px,#fff 7px)}
+  .readout{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--blue-deep);border-radius:12px;background:var(--cream);padding:15px 17px;min-height:70px}
+  .readout.dead{border-left-color:var(--red);background:var(--red-tint)}
+  .readout .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .readout .v{font-size:15px;color:var(--ink2);line-height:1.5}.readout .v b{color:var(--ink)}
+
+  .pull{border-left:3px solid var(--blue);padding:4px 0 4px 20px;margin:28px 0}
+  .pull .q{font-family:var(--disp);font-weight:600;font-size:clamp(19px,2.5vw,26px);line-height:1.34;color:var(--ink)}
+  .pull .src{margin-top:11px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .pull .src a{color:var(--blue-ink);text-decoration:none;border-bottom:1px solid var(--blue-line)}
+  .pull.red{border-left-color:var(--red)}
+
+  /* toggles + sim */
+  .switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--ink2)}
+  .toggle{width:52px;height:30px;border-radius:999px;background:#ccd6e2;border:none;position:relative;transition:background .2s;flex-shrink:0}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:left .2s}
+  .toggle.on{background:var(--green)}.toggle.on::after{left:25px}
+  .sim-out{margin-top:16px;border-radius:14px;padding:16px 18px;border:1px solid var(--line);background:var(--cream);transition:all .3s}
+  .sim-out.bad{background:var(--red-tint);border-color:var(--red-line)}
+  .sim-out.good{background:var(--green-tint);border-color:var(--green-line)}
+  .sim-out .h{font-family:var(--disp);font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px}
+  .sim-out.bad .h{color:var(--red-ink)}.sim-out.good .h{color:var(--green-deep)}
+  .sim-out p{font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.5}
+
+  /* confidence slider */
+  .conf-wrap{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+  .conf-ctl label{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .conf-ctl .big{font-family:var(--disp);font-weight:800;font-size:46px;line-height:1;margin:6px 0 14px;letter-spacing:-.02em}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
+    background:linear-gradient(90deg,var(--green) 0%,var(--amber) 40%,var(--red) 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab;box-shadow:var(--shadow-sm)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab}
+  .conf-ctl .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:8px}
+  .conf-ctl .thr{margin-top:14px;font-size:13px;color:var(--muted)}
+  .conf-state{border-radius:16px;border:1px solid var(--line);padding:20px;background:var(--paper);transition:all .25s}
+  .conf-state .badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
+  .conf-state h4{font-family:var(--disp);font-size:19px;margin:13px 0 7px}
+  .conf-state p{font-size:14px;color:var(--ink2);line-height:1.5}
+  .conf-state .sku{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2)}
+
+  /* planks tabs */
+  .ptabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .ptab{border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:12px 16px;text-align:left;transition:all .18s;flex:1;min-width:180px}
+  .ptab:hover{border-color:var(--blue)}
+  .ptab.on{border-color:var(--ink);background:var(--blue-tint);box-shadow:var(--shadow-sm)}
+  .ptab .num{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--blue-ink)}
+  .ptab .role{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .ptab .nm{font-family:var(--disp);font-weight:700;font-size:16px;margin-top:4px;color:var(--ink)}
+  .ppanel{display:none}.ppanel.on{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* idempotency demo */
+  .idem{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .obook{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow-sm);overflow:hidden}
+  .obook .bh{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);background:var(--cream)}
+  .obook .rows2{min-height:118px;padding:6px}
+  .obook .or{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px;animation:fade .3s ease}
+  .obook .or:last-child{border-bottom:0}
+  .obook .or .bq{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--green-tint);color:var(--green-deep)}
+  .obook .or.dup .bq{background:var(--red-tint);color:var(--red-ink)}
+  .obook .empty{padding:16px;text-align:center;color:var(--faint);font-size:13px}
+  .obook .key{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto}
+
+  /* herd sim */
+  .livestats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .lstat{border:1px solid var(--line);border-radius:12px;background:var(--cream);padding:13px 10px;text-align:center}
+  .lstat .v{font-family:var(--disp);font-weight:800;font-size:26px;line-height:1;display:inline-block}
+  .lstat .l{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .lstat.got .v{color:var(--green-deep)}.lstat.queue .v{color:var(--blue-ink)}.lstat.drop .v{color:var(--red-ink)}
+  .lstat .v.bump{animation:cbump .42s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes cbump{0%{transform:scale(1)}35%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .bars{height:26px;border-radius:8px;overflow:hidden;display:flex;border:1px solid var(--line);background:#fff}
+  .bars i{height:100%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bars .bg-got{background:var(--green)}.bars .bg-queue{background:var(--blue)}.bars .bg-drop{background:var(--red)}
+
+  /* chain */
+  .chain{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+  .rung{flex:1;min-width:104px;border:1.5px solid var(--line2);border-radius:12px;background:#fff;padding:13px 10px;text-align:center;position:relative}
+  .rung .lv{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+  .rung .nm{font-family:var(--disp);font-weight:700;font-size:14px;margin-top:4px}
+  .rung .st{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .rung.on{border-color:var(--green);background:var(--green-tint);box-shadow:0 0 0 3px var(--green-tint)}
+  .rung.on .nm{color:var(--green-deep)}
+  .carrow{flex:0 0 20px;text-align:center;color:var(--faint);margin-top:18px;font-size:13px}
+
+  /* edge tabs */
+  .etabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .etab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:10px 17px;font-weight:700;font-size:13.5px;color:var(--ink2);font-family:var(--disp);transition:all .15s}
+  .etab:hover{border-color:var(--blue)}
+  .etab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .epanel{display:none}.epanel.on{display:block;animation:fade .3s ease}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .met{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--paper);box-shadow:var(--shadow-sm)}
+  .met.bad{background:var(--red-tint);border-color:var(--red-line)}
+  .met.good{background:var(--green-tint);border-color:var(--green-line)}
+  .met.blue{background:var(--blue-tint);border-color:var(--blue-line)}
+  .met .v{font-family:var(--disp);font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1;letter-spacing:-.02em}
+  .met.bad .v{color:var(--red-ink)}.met.good .v{color:var(--green-deep)}.met.blue .v{color:var(--blue-ink)}
+  .met .l{margin-top:9px;font-size:13px;color:var(--ink2);line-height:1.4}
+  .met .s{margin-top:7px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+  .reframe{background:var(--blue);border-radius:22px;padding:clamp(28px,5vw,52px);text-align:center;border:2px solid var(--blue-deep)}
+  .reframe .big{font-family:var(--disp);font-weight:800;font-size:clamp(22px,3.4vw,34px);line-height:1.2;letter-spacing:-.02em;color:#fff}
+  .reframe .big u{text-decoration-color:rgba(255,255,255,.45);text-underline-offset:5px}
+  .reframe p{margin:18px auto 0;max-width:620px;color:#eaf3fc;font-size:16px}
+
+  /* rows */
+  .rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
+  .row{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .a{padding:15px 17px;border-right:1px solid var(--line);background:var(--cream)}
+  .row .a .t{font-weight:700;font-size:14px;font-family:var(--disp)}
+  .row .a .d{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px}
+  .row .b{padding:15px 17px;color:var(--ink2);font-size:14.5px;line-height:1.5}.row .b b{color:var(--ink)}
+
+  /* document */
+  .doc{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .doc .dhead{padding:24px clamp(20px,4vw,36px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .doc .dhead h3{font-size:clamp(21px,3vw,28px)}
+  .doc .dhead .sub{font-family:var(--mono);color:var(--muted);margin-top:7px;font-size:12px}
+  .doc .dhead .meta{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.7}
+  .doc .dbody{padding:clamp(18px,3.4vw,36px)}
+  .part{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+  .part:first-child{border-top:0;margin-top:0;padding-top:0}
+  .part .pn{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-ink)}
+  .part h4{font-family:var(--disp);font-size:20px;margin:7px 0 10px}
+  .part p{font-size:15px;color:var(--ink2);line-height:1.62;margin-top:10px}
+  .part p:first-of-type{margin-top:0}
+  .part p b{color:var(--ink)}
+
+  .callout{border:1px solid var(--blue-line);border-left:3px solid var(--blue-deep);border-radius:12px;background:var(--blue-tint);padding:16px 18px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+  .callout b{color:var(--blue-ink)}
+
+  /* footer */
+  footer{background:var(--ink);color:#e7ecf3;padding:66px 0 80px}
+  footer .top{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  footer h3{color:#fff;font-size:clamp(23px,3.4vw,33px);max-width:560px}
+  footer .by{font-family:var(--mono);font-size:12px;color:#9aa6b4;line-height:1.9;text-align:right}
+  footer .by .nm{color:#7fb6ea;font-weight:600}
+  footer .pill{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#c2ccd8;border:1px solid #2c3442;border-radius:999px;padding:6px 13px}
+  footer .src{margin-top:34px;font-family:var(--mono);font-size:11px;color:#8591a0;line-height:1.75;max-width:860px}
+  footer .src a{color:#c2ccd8}
+
+  /* explainers */
+  .tryit{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .tryit .tp{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--blue);color:#fff;border:1px solid var(--blue-deep);border-radius:999px;padding:6px 12px;white-space:nowrap;flex-shrink:0}
+  .tryit .ti{font-size:14.5px;color:var(--ink2);line-height:1.5;flex:1;min-width:220px}
+  .tryit .ti b{color:var(--ink);font-weight:700}
+  .takeaway{display:flex;gap:13px;margin-top:16px;border:1px solid var(--green-line);border-radius:14px;background:var(--green-tint);padding:15px 17px}
+  .takeaway .tk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green-deep);white-space:nowrap;padding-top:2px}
+  .takeaway p{font-size:14.5px;color:var(--ink2);line-height:1.55;margin:0}
+  .takeaway p b{color:var(--green-deep);font-weight:700}
+  .why{display:flex;gap:13px;margin-top:14px;border:1px solid var(--blue-line);border-radius:14px;background:var(--blue-tint);padding:15px 17px}
+  .why .tk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-ink);white-space:nowrap;padding-top:2px}
+  .why p{font-size:14.5px;color:var(--ink2);line-height:1.55;margin:0}.why p b{color:var(--blue-ink);font-weight:700}
+
+  .mt10{margin-top:10px}.mt16{margin-top:16px}.mt22{margin-top:22px}.mt30{margin-top:30px}.mt40{margin-top:40px}
+  .center{text-align:center}
+
+  @media(max-width:860px){
+    .order-grid{grid-template-columns:1fr}
+    .conf-wrap{grid-template-columns:1fr}
+    .idem{grid-template-columns:1fr}
+    .g3,.g4,.metrics{grid-template-columns:1fr 1fr}
+    .livestats{grid-template-columns:1fr 1fr 1fr}
+    .row{grid-template-columns:1fr}
+    .row .a{border-right:0;border-bottom:1px solid var(--line)}
+  }
+  @media(max-width:560px){
+    body{font-size:16px}
+    .g2,.g3,.g4,.metrics{grid-template-columns:1fr}
+    .hero h1{font-size:clamp(46px,16vw,70px)}
+    .plink{flex-basis:18px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto}
+    .js .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="topbar">
+  <a href="/">&larr; tanishqsolves.me</a>
+  <span class="r">Independent teardown</span>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Teardown 02 &middot; Zerodha Kite &middot; Indian markets</span>
+    <h1>Open Truth</h1>
+    <p class="thesis">You tap Buy. The screen spins, then says <b>OPEN PENDING</b>. Did your order reach the exchange or not? Kite does not know either, and by its own design it will not find out until after the market closes. This is a teardown of the order you cannot see, and a layer that makes the screen tell the truth while you can still act on it.</p>
+    <div class="by">
+      <span class="nm">Tanishq Choudhury</span>
+      <span>January 2027</span>
+      <span>Built on Zerodha's own support and status writing</span>
+    </div>
+    <div class="cta">
+      <a class="btn btn-b" href="#order">Start: place an order
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-o" href="#fix">Skip to the fix</a>
+    </div>
+    <nav class="walkmap">
+      <a href="#order"><span class="d">01</span> Place the order</a>
+      <a href="#behind"><span class="d">02</span> Behind the screen</a>
+      <a href="#fix"><span class="d">03</span> The fix</a>
+      <a href="#system"><span class="d">04</span> The system</a>
+    </nav>
+  </div>
+</header>
+
+<!-- CHAPTER 1 -->
+<section id="order" class="sec-white">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">01</span><span class="cl">Place the order</span><span class="ln"></span></div>
+    <h2 class="rv">It is 9:15 AM. You tap Buy.</h2>
+    <p class="lead rv mt10" style="max-width:720px">The market just opened. You want 50 shares of a large, liquid stock, at market price, right now, while the price is where you like it. One tap. This is the most ordinary thing a trader does all day.</p>
+
+    <div class="rv mt30">
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">Place the order and read what your screen tells you. Then decide what you would do next. The connection to the exchange is having a bad morning, which at 9:15 is not rare.</span>
+      </div>
+
+      <div class="order-grid">
+        <div class="ticket" id="ticket">
+          <div class="thead" id="thead">
+            <div>
+              <div class="sy">RELIANCE</div>
+              <div class="ex">NSE &middot; MIS</div>
+            </div>
+            <div class="ex" id="side-lbl">BUY</div>
+          </div>
+          <div class="tbody">
+            <div class="seg" id="sideseg">
+              <button class="on" data-side="buy">BUY</button>
+              <button data-side="sell">SELL</button>
+            </div>
+            <div class="frow"><span class="k">Qty</span><span class="v">50</span></div>
+            <div class="frow"><span class="k">Order type</span><span class="v">Market</span></div>
+            <div class="frow"><span class="k">Approx value</span><span class="v">&#8377; 61,500</span></div>
+          </div>
+          <button class="btn btn-g place" id="placeBtn">Place order</button>
+        </div>
+
+        <div class="card">
+          <div class="ostatus" id="ostatus">
+            <div class="oline" data-step="1"><span class="oi"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span>Order received by Kite, sent to Zerodha</span></div>
+            <div class="oline" data-step="2"><span class="oi"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><span>Zerodha accepts it, forwards to the exchange</span></div>
+            <div class="oline wait" data-step="3"><span class="oi"><span class="spin"></span></span><span>Waiting for the exchange to confirm&hellip;</span></div>
+          </div>
+          <div class="oresult" id="ores">
+            <div class="h"><span id="ores-tag" class="tagp">OPEN PENDING</span> <span id="ores-title">The exchange went quiet</span></div>
+            <p id="ores-body"></p>
+            <div class="nextrow" id="nextrow" style="display:none">
+              <button class="btn btn-sm btn-danger" id="retryBtn">Tap Buy again</button>
+              <button class="btn btn-sm btn-ghost" id="waitBtn">Wait it out</button>
+            </div>
+          </div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:14px" id="hintline">The order ticket is the easy part. What happens after you tap is the teardown.</div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <span class="tk">What this shows</span>
+        <p><b>The symptom looks tiny.</b> One order, once in a while, shows as pending and sorts itself out later. The real problem is the next tap. You cannot safely retry, cancel, or hedge, because every move depends on a fact the screen does not actually have: whether you are in the trade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 2 -->
+<section id="behind" class="sec-cream sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">02</span><span class="cl">Behind the screen</span><span class="ln"></span></div>
+    <h2 class="rv">What OPEN PENDING actually means</h2>
+    <p class="lead rv mt10" style="max-width:740px">Your order crosses several systems before it is real. Zerodha sits in the middle, between your app and the exchange that is the only place an order truly lives. When the line to the exchange drops, Zerodha is left holding an order whose fate it cannot see.</p>
+
+    <div class="panel rv mt30">
+      <div class="panel-head">
+        <span class="ttl">Kite to the exchange</span>
+        <label class="switch"><span>Exchange link</span><button class="toggle on" id="linkToggle" aria-label="Toggle exchange link"></button></label>
+      </div>
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">Cut the line between Zerodha and the exchange. Watch where your order gets stuck, and notice that your screen keeps showing a status no one can vouch for.</span>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg></div><div class="lb">You<br>on Kite</div></div>
+        <div class="plink" data-link="1"></div>
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div><div class="lb">Zerodha<br>order system</div></div>
+        <div class="plink" data-link="2"></div>
+        <div class="pnode" id="exNode"><div class="nb"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg></div><div class="lb">Exchange<br>gateway</div></div>
+        <div class="plink" data-link="3"></div>
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="lb">NSE / BSE<br>order book</div></div>
+      </div>
+      <div class="readout" id="readout">
+        <div class="k">Your order state</div>
+        <div class="v" id="readout-v"><b>Confirmed.</b> The exchange acknowledged the order and Kite shows the real fill. Every link is live, so the number on your screen is backed by the order book.</div>
+      </div>
+    </div>
+
+    <div class="pull rv">
+      <div class="q">&ldquo;When connectivity issues disconnect Zerodha from the exchange, Kite displays your orders placed during this period as OPEN PENDING, CANCEL PENDING or MODIFY PENDING.&rdquo;</div>
+      <div class="src">Zerodha Support &middot; <a href="https://support.zerodha.com/category/trading-and-markets/alerts-and-nudges/kite-error-messages/articles/order-execution-time-beyond-market-hours" target="_blank" rel="noopener">Why does Kite display order execution time beyond market hours?</a></div>
+    </div>
+
+    <div class="grid g2 rv mt22">
+      <div class="card">
+        <h3 style="font-size:20px">The reconciliation runs after the bell</h3>
+        <p class="mt10">When Zerodha cannot see the exchange, it waits. Once the line is back, it runs a reconciliation: it pulls the exchange's records and matches them against every pending order. Only then is the true outcome known. In Zerodha's own worked example, an order placed at 1:30 PM that went pending is reconciled at 4:00 PM, and Kite even stamps the execution time as 4:00 PM.</p>
+      </div>
+      <div class="card" style="background:var(--amber-tint);border-color:var(--amber-line)">
+        <h3 style="font-size:20px;color:var(--amber)">And it is held until then on purpose</h3>
+        <p class="mt10">This is the line the whole teardown turns on, in Zerodha's own words: reconciliation is done <b>outside</b> market hours, because doing it during the session <b>may prevent some orders from going through</b>. So during the very hours you are trading, the screen can show a state it cannot confirm, and the truth is deliberately deferred to after you can act on it.</p>
+      </div>
+    </div>
+
+    <div class="metrics rv mt30">
+      <div class="met bad"><div class="v">3</div><div class="l">ambiguous states a live order can sit in</div><div class="s">OPEN, CANCEL and MODIFY PENDING</div></div>
+      <div class="met bad"><div class="v">After close</div><div class="l">when the true outcome is reconciled</div><div class="s">outside market hours, by design</div></div>
+      <div class="met blue"><div class="v">9:15:00</div><div class="l">the single second that carries the day's heaviest burst of orders</div><div class="s">market open</div></div>
+      <div class="met blue"><div class="v">Millions</div><div class="l">of orders a day across one of India's largest retail brokers</div><div class="s">peak concentrated at the open</div></div>
+    </div>
+
+    <div class="reframe rv mt30">
+      <div class="big">The bug is not that an order goes pending.<br>It is that the screen reports a state it <u>cannot confirm</u>, and only reconciles it after you can no longer act.</div>
+      <p>A pending order is an honest outcome of a flaky network. Showing it as a settled-looking line, and fixing the truth only after the close, is a product decision. That decision is the class of failure worth fixing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 3 -->
+<section id="fix" class="sec-white sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">03</span><span class="cl">The fix</span><span class="ln"></span></div>
+    <h2 class="rv">Open Truth</h2>
+    <p class="lead rv mt10" style="max-width:760px">Fix the class, not the instance. The goal is not a faster spinner or a prettier pending badge. It is to make the screen tell the truth about what it knows, make every action safe to repeat, and bring the exchange's real state into the live session. Three planks, and one guardrail.</p>
+
+    <div class="rv mt30">
+      <div class="ptabs" id="ptabs">
+        <button class="ptab on" data-p="0"><div class="num">01</div><div class="role">Detect</div><div class="nm">Say what you know</div></button>
+        <button class="ptab" data-p="1"><div class="num">02</div><div class="role">Protect</div><div class="nm">Never double</div></button>
+        <button class="ptab" data-p="2"><div class="num">03</div><div class="role">Resolve</div><div class="nm">Reconcile live</div></button>
+        <button class="ptab" data-p="3"><div class="num">04</div><div class="role">Guard</div><div class="nm">Protect the exit</div></button>
+      </div>
+
+      <div class="ppanel on" data-panel="0">
+        <div class="grid g2">
+          <div>
+            <h3>Attach confidence and age to every order state</h3>
+            <p class="mt10" style="color:var(--ink2)">A bare OPEN PENDING, or a spinner that never ends, hides the one thing the trader needs: how sure are we, and how stale is this. Replace it with a state that carries an age. Confirmed at the exchange. Sent, not yet confirmed. Unknown. Never render a "Complete" that an exchange acknowledgement has not backed.</p>
+            <ul class="tk b mt16">
+              <li><b>Confirmed</b> means the exchange acknowledged it. Only this state is allowed to look final.</li>
+              <li><b>Sent, unconfirmed</b> means it left Zerodha but the ack has not come back yet, with a live counter.</li>
+              <li><b>Unknown</b> means the line is down and we genuinely cannot say. The screen must say exactly that.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Drag the slider for how long it has been since the exchange last confirmed this order. Watch the state, and the honest line shown to the trader, change with it.</span>
+            </div>
+            <div class="conf-wrap">
+              <div class="conf-ctl">
+                <label>Seconds since last confirmation</label>
+                <div class="big tnum" id="confVal">1s</div>
+                <input type="range" min="0" max="90" value="1" id="confRange" />
+                <div class="scale"><span>now</span><span>45s</span><span>90s</span></div>
+                <div class="thr">Thresholds: under 2s confirmed, under 20s sent, beyond that unknown.</div>
+              </div>
+              <div class="conf-state" id="confState">
+                <span class="badge" id="confBadge">Confirmed</span>
+                <h4 id="confH">You are in the trade</h4>
+                <p id="confP">The exchange acknowledged this order. Kite can show the fill as final, because there is a record behind it.</p>
+                <div class="sku">order #251101-88421 &middot; RELIANCE &middot; buy 50</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p>The same underlying order, shown honestly. <b>A trader who can see "unknown, 34 seconds" makes a different, safer decision</b> than one staring at a spinner that implies everything is fine.</p>
+        </div>
+      </div>
+
+      <div class="ppanel" data-panel="1">
+        <div class="grid g2">
+          <div>
+            <h3>A client order key, so a retry can never double</h3>
+            <p class="mt10" style="color:var(--ink2)">The double-order trap from Chapter 1 exists because a retry looks brand new to the system. Fix it at the source: the app generates one key per order attempt and attaches it to every submit, retry, modify and cancel. Zerodha's order system treats a repeat of a known key as the same order, not a second one.</p>
+            <ul class="tk g mt16">
+              <li>Re-tap, auto-retry or a flaky reconnect carry the same key, so at most one order is ever created.</li>
+              <li>The second attempt returns the first order's real state, instead of firing again blindly.</li>
+              <li>This is the one change that makes a degraded session safe to interact with at all.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Turn the order key off, then tap Buy twice quickly, the way a panicking trader does. Then turn it on and try again.</span>
+            </div>
+            <div class="card">
+              <label class="switch" style="margin-bottom:8px"><span>Order key</span><button class="toggle on" id="idemToggle" aria-label="Toggle order key"></button></label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px">
+                <button class="btn btn-sm btn-b" id="tap2">Tap Buy twice, fast</button>
+                <button class="btn btn-sm btn-ghost" id="idemReset">Reset</button>
+              </div>
+              <div class="idem">
+                <div class="obook">
+                  <div class="bh">Orders created at the exchange</div>
+                  <div class="rows2" id="obook"><div class="empty">no orders yet</div></div>
+                </div>
+                <div class="sim-out" id="idemOut" style="margin-top:0">
+                  <div class="h">Ready</div>
+                  <p>With the key off, each tap is a fresh order. With it on, the second tap is recognised as the same one.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p><b>Idempotency is the difference between 50 shares and 100.</b> Without a key, the safe-looking act of tapping again can silently double a real position. With it, retrying is free.</p>
+        </div>
+      </div>
+
+      <div class="ppanel" data-panel="2">
+        <div class="grid g2">
+          <div>
+            <h3>Reconcile live, not after the bell</h3>
+            <p class="mt10" style="color:var(--ink2)">Zerodha already runs a reconciliation against the exchange. The whole problem is its timing: it waits for the close. Exchanges offer an authoritative, real-time order-and-trade feed, often called a drop copy. Consume it continuously during the session, so a pending order resolves in seconds, and the position and margin you see are always the reconciled truth.</p>
+            <ul class="tk b mt16">
+              <li>A drop-copy consumer streams the exchange's own record of your orders, independent of the path that placed them.</li>
+              <li>OPEN PENDING becomes a state measured in seconds, not hours, because the truth is arriving live.</li>
+              <li>The after-close reconciliation stays as a backstop, not as the first time you learn your own position.</li>
+            </ul>
+          </div>
+          <div class="card" style="align-self:start">
+            <div class="why">
+              <span class="tk">Why this is hard</span>
+              <p>Zerodha's own note says in-hours reconciliation <b>may prevent some orders from going through</b>. A naive reconcile races live order flow. A drop-copy feed sidesteps that: it is a read-only mirror of the exchange's truth, so it informs the screen without competing with the path that sends orders.</p>
+            </div>
+            <div class="callout mt16">The expensive machinery already exists. The change is running the match against a live mirror instead of an end-of-day file, so the trader learns the truth while it still matters.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ppanel" data-panel="3">
+        <div class="grid g2">
+          <div>
+            <h3>The exit must survive a bad day</h3>
+            <p class="mt10" style="color:var(--ink2)">The worst version of this problem is not a missed entry. It is a stop-loss that never fired because the platform was degraded, leaving a trader stuck in a losing position they cannot see or close. The risk-reducing path has to be the most protected thing in the system.</p>
+            <ul class="tk g mt16">
+              <li>Square-off and stop-loss orders get reserved capacity, ahead of fresh entries, when the system is under strain.</li>
+              <li>Where the exchange supports it, resting stop orders live at the exchange, so they can trigger even if the app cannot.</li>
+              <li>If the exit genuinely cannot be guaranteed, the trader is told that in plain language, not left guessing.</li>
+            </ul>
+          </div>
+          <div class="reframe" style="align-self:center">
+            <div class="big" style="font-size:clamp(20px,3vw,28px)">You can forgive a broker for a slow entry.<br>You cannot forgive one for an exit that never fired.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="takeaway rv mt30">
+      <span class="tk">The fix in one line</span>
+      <p><b>Tell the trader what is actually known, make every retry safe, bring the exchange's truth into the live session, and guarantee the exit.</b> None of it is a faster spinner. All of it is about never letting the screen claim more than it can back.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 4 -->
+<section id="system" class="sec-cream sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">04</span><span class="cl">The system</span><span class="ln"></span></div>
+    <h2 class="rv">Holding it together at 9:15</h2>
+    <p class="lead rv mt10" style="max-width:760px">The open is the hardest second of the day: a huge burst of orders arrives at once. A layer that tells the truth is only useful if it survives the stampede. The guiding rule is simple: under load, queue honestly, never drop silently.</p>
+
+    <div class="panel rv mt30">
+      <div class="panel-head">
+        <span class="ttl">The opening burst</span>
+        <label class="switch"><span>Admission control</span><button class="toggle" id="acToggle" aria-label="Toggle admission control"></button></label>
+      </div>
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">Ring the opening bell with admission control off, then on. Watch what happens to the orders the system cannot serve instantly.</span>
+      </div>
+      <div class="livestats">
+        <div class="lstat got"><span class="v tnum" id="hsGot">0</span><span class="l">confirmed</span></div>
+        <div class="lstat queue"><span class="v tnum" id="hsQueue">0</span><span class="l">queued, position shown</span></div>
+        <div class="lstat drop"><span class="v tnum" id="hsDrop">0</span><span class="l">dropped, no answer</span></div>
+      </div>
+      <div class="bars"><i class="bg-got" id="barGot" style="width:0"></i><i class="bg-queue" id="barQueue" style="width:0"></i><i class="bg-drop" id="barDrop" style="width:0"></i></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn btn-sm btn-b" id="bellBtn">Ring the opening bell</button>
+        <button class="btn btn-sm btn-ghost" id="bellReset">Reset</button>
+      </div>
+      <div class="sim-out" id="hsOut">
+        <div class="h">Ready</div>
+        <p>A million orders want in during the first second. The question is what the system does with the ones it cannot serve instantly.</p>
+      </div>
+    </div>
+
+    <h3 class="rv mt40">Defense in depth</h3>
+    <p class="rv mt10" style="max-width:720px;color:var(--ink2)">Each layer catches what the previous one missed. The floor is a promise: the screen never shows an unconfirmed order as done. There is no dead end where the trader is left guessing.</p>
+    <div class="chain rv mt22" id="chain">
+      <div class="rung" data-r="0"><div class="lv">Layer 1</div><div class="nm">Honest state</div><div class="st">confidence and age on every order</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="1"><div class="lv">Layer 2</div><div class="nm">Idempotent</div><div class="st">a key, so retries never double</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="2"><div class="lv">Layer 3</div><div class="nm">Live reconcile</div><div class="st">drop copy resolves it in seconds</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="3"><div class="lv">Layer 4</div><div class="nm">Guaranteed exit</div><div class="st">stops survive degradation</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="4"><div class="lv">Floor</div><div class="nm">Never lie</div><div class="st">unconfirmed never shown as done</div></div>
+    </div>
+
+    <h3 class="rv mt40">Where Open Truth must hold its nerve</h3>
+    <p class="rv mt10" style="max-width:720px;color:var(--ink2)">A layer that protects traders has to know when not to act. These are the guardrails where the safe move is to refuse, slow down, or say "I do not know."</p>
+    <div class="rv mt22">
+      <div class="etabs" id="etabs">
+        <button class="etab on" data-e="0">Market order retries</button>
+        <button class="etab" data-e="1">Complete vs acknowledged</button>
+        <button class="etab" data-e="2">Freeze-limit splitting</button>
+        <button class="etab" data-e="3">Cancel is a request</button>
+      </div>
+      <div class="epanel on" data-ep="0"><div class="card"><h3 style="font-size:19px">Never auto-retry a market order</h3><p class="mt10" style="color:var(--ink2)">A limit order that silently doubles is bad. A market order that doubles is worse, because it fills at whatever price it finds and can blow up a large position. The key makes a retry safe, but a market retry still asks the trader first. Idempotency protects the books; a human protects the intent.</p></div></div>
+      <div class="epanel" data-ep="1"><div class="card"><h3 style="font-size:19px">Only an acknowledgement earns the word Complete</h3><p class="mt10" style="color:var(--ink2)">The UI is allowed one kind of certainty, and it has to be earned by a real exchange acknowledgement. Everything short of that reads as sent or unknown, with its age. The product never borrows confidence it does not have just to look tidy.</p></div></div>
+      <div class="epanel" data-ep="2"><div class="card"><h3 style="font-size:19px">A big order becomes many, and must read as one</h3><p class="mt10" style="color:var(--ink2)">Exchanges cap the size of a single order, so a large one is split into a parent plus child orders, each with its own state. The honest-state layer has to roll those children into one status the trader understands, not five confusing rows, while still tracking each child's real fate underneath.</p></div></div>
+      <div class="epanel" data-ep="3"><div class="card"><h3 style="font-size:19px">You cannot cancel what already matched</h3><p class="mt10" style="color:var(--ink2)">A cancel is a request to the exchange, not a fact. If the order already filled, the cancel fails, and the screen must show CANCEL PENDING against ground truth rather than a reassuring "cancelled". The same honesty rule applies to every action, not just placement.</p></div></div>
+    </div>
+
+    <h3 class="rv mt40">What actually gets built</h3>
+    <div class="rows rv mt22">
+      <div class="row"><div class="a"><div class="t">Order key</div><div class="d">client-generated</div></div><div class="b">A unique id minted per order attempt and carried on every submit, retry, modify and cancel. Zerodha's order system dedupes on it, so <b>safe retries</b> replace blind ones.</div></div>
+      <div class="row"><div class="a"><div class="t">Drop-copy consumer</div><div class="d">in-session</div></div><div class="b">A read-only stream of the exchange's own order and trade records, reconciled continuously. Turns OPEN PENDING from <b>hours into seconds</b> without racing live order flow.</div></div>
+      <div class="row"><div class="a"><div class="t">State plus age</div><div class="d">on every order</div></div><div class="b">Each order carries a confidence and a freshness. The UI renders <b>confirmed, sent or unknown</b>, and never shows an unverified order as final.</div></div>
+      <div class="row"><div class="a"><div class="t">Exit lane</div><div class="d">reserved capacity</div></div><div class="b">Square-off and stop-loss get priority and, where possible, exchange-resident stops, so the <b>risk-reducing path survives</b> a degraded session.</div></div>
+      <div class="row"><div class="a"><div class="t">Admission control</div><div class="d">at the open</div></div><div class="b">A queue with fair ordering and an honest position shown to the trader, so the opening burst is <b>absorbed, not silently dropped</b>.</div></div>
+    </div>
+
+    <div class="callout rv mt30"><b>On cost:</b> the heavy part, reconciling against the exchange, already runs at Zerodha. The change is its timing and a read-only feed, plus an id on each order. The live hot path stays a single state lookup, so the speed traders come for is untouched.</div>
+  </div>
+</section>
+
+<!-- DOCUMENT -->
+<section id="doc" class="sec-white sec-line">
+  <div class="wrap narrow">
+    <div class="chapter rv"><span class="cn">Doc</span><span class="cl">The written teardown</span><span class="ln"></span></div>
+    <div class="doc rv">
+      <div class="dhead">
+        <div>
+          <h3>The Order in the Dark</h3>
+          <div class="sub">the full teardown, in eight parts</div>
+        </div>
+        <div class="meta">Tanishq Choudhury<br>January 2027<br>Independent</div>
+      </div>
+      <div class="dbody">
+        <div class="part"><div class="pn">Part 1</div><h4>The symptom</h4><p>A trader taps Buy at the open. The app spins, then settles on OPEN PENDING. Nothing crashed. No error. Just an order that is neither clearly done nor clearly failed, sitting in a state that looks temporary but is, for the length of the session, final in its uncertainty. It is the smallest-looking failure a trading app can produce, and one of the most expensive to get right.</p></div>
+        <div class="part"><div class="pn">Part 2</div><h4>What OPEN PENDING really means</h4><p>An order only truly exists at the exchange. Zerodha sits between the app and that exchange. When the link between them drops, Zerodha has sent an order into silence. It does not know whether the exchange received it, accepted it, rejected it, or never saw it. OPEN PENDING, in Zerodha's own documentation, is the name for that silence. CANCEL PENDING and MODIFY PENDING are the same silence wrapped around a different request.</p></div>
+        <div class="part"><div class="pn">Part 3</div><h4>Why the screen lies by omission</h4><p>The honest content of OPEN PENDING is "we do not know". But it is rendered as a calm row in a list, next to orders that did confirm, with no confidence and no age. The screen does not say how long the line has been down or how stale the state is. It implies a settledness it does not have. The trader reads certainty where the system has none.</p></div>
+        <div class="part"><div class="pn">Part 4</div><h4>The after-hours gap</h4><p>Zerodha resolves these orders with a reconciliation against the exchange once the line is back, and it runs that reconciliation outside market hours, because, in its own words, doing it during the session may prevent some orders from going through. So the truth about an order placed at 1:30 is not established until after the close. For the entire stretch of time in which a trader could actually act on that truth, it does not exist on their screen.</p></div>
+        <div class="part"><div class="pn">Part 5</div><h4>The three traps</h4><p>From that one gap, three traps follow. The double order: you tap again, the first one had reached the exchange, and now you hold twice the position. The phantom cancel: you cancel, it already filled, and the screen still soothes you with a pending cancel. The invisible position: it filled, you cannot see it, and so you cannot place a stop against it. Each trap is a direct consequence of acting on a state the screen could not vouch for.</p></div>
+        <div class="part"><div class="pn">Part 6</div><h4>Open Truth: say what you know</h4><p>The first plank costs nothing at the exchange and changes everything on the screen. Attach a confidence and an age to every order state. Confirmed means the exchange acknowledged it, and only that state may look final. Sent means it left Zerodha and the clock is running. Unknown means the line is down and the screen says so, plainly. A trader who sees "unknown, 34 seconds" behaves differently, and more safely, than one watching an endless spinner.</p></div>
+        <div class="part"><div class="pn">Part 7</div><h4>Open Truth: never double, reconcile live</h4><p>The second plank is an order key: one id per attempt, carried on every submit, retry, modify and cancel, so Zerodha's system treats a repeat as the same order and a retry can never create a second. The third plank is timing: consume the exchange's real-time drop-copy feed during the session, so a pending order resolves in seconds and the position and margin on screen are always the reconciled truth. The machinery to reconcile already exists; it just runs too late.</p></div>
+        <div class="part"><div class="pn">Part 8</div><h4>Guardrails and the exit lane</h4><p>A layer that protects traders must know when to refuse. Never auto-retry a market order without a human, even with a key. Never lend the word Complete to anything an acknowledgement has not earned. Roll a freeze-split parent and its children into one honest status. And above all, protect the exit: reserve capacity for stop-loss and square-off, rest stops at the exchange where possible, and if the exit cannot be guaranteed, say so. A slow entry is forgivable. An exit that never fired is not.</p></div>
+      </div>
+    </div>
+    <p class="center mt22" style="font-family:var(--mono);font-size:12px;color:var(--muted)">A print and PDF version of this written teardown can follow the interactive page, matching the Blinkit teardown format.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <h3>An order you cannot see is a position you cannot manage.</h3>
+      <div class="by">
+        <span class="nm">Tanishq Choudhury</span><br>
+        January 2027<br>
+        teardown 02
+        <br><span class="pill">Independent &middot; not affiliated with Zerodha</span>
+      </div>
+    </div>
+    <div class="src">
+      Sources. Zerodha Support, "Why does Kite display order execution time beyond market hours?" (OPEN, CANCEL and MODIFY PENDING, and reconciliation run outside market hours). Zerodha status bulletin, "Open Pending Orders on Kite" (6 Oct 2025). Public user reports of market-open disruptions on Kite. Quoted lines are from Zerodha's own support writing. The failure modes and the proposed Open Truth design are the author's reconstruction and opinion, built from public documentation and user reports, not a description of Zerodha's internal systems. Scale figures are approximate and drawn from public reporting.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  document.documentElement.classList.remove('no-js');
+  document.body.classList.add('js');
+
+  /* progress bar */
+  var prog=document.getElementById('prog');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var p=max>0?(h.scrollTop||document.body.scrollTop)/max:0;
+    prog.style.transform='scaleX('+p+')';
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* reveal on scroll */
+  var rvs=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    rvs.forEach(function(el){io.observe(el);});
+  } else { rvs.forEach(function(el){el.classList.add('in');}); }
+
+  /* ---------- Chapter 1: place the order ---------- */
+  var placeBtn=document.getElementById('placeBtn');
+  var olines=[].slice.call(document.querySelectorAll('#ostatus .oline'));
+  var ores=document.getElementById('ores'), oresTitle=document.getElementById('ores-title'),
+      oresBody=document.getElementById('ores-body'), oresTag=document.getElementById('ores-tag'),
+      nextrow=document.getElementById('nextrow'), retryBtn=document.getElementById('retryBtn'),
+      waitBtn=document.getElementById('waitBtn'), hintline=document.getElementById('hintline');
+  var side='buy';
+  var sideseg=document.getElementById('sideseg'), thead=document.getElementById('thead'), sideLbl=document.getElementById('side-lbl');
+  sideseg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    [].forEach.call(sideseg.children,function(c){c.classList.remove('on');}); b.classList.add('on');
+    side=b.getAttribute('data-side');
+    thead.classList.toggle('sell',side==='sell');
+    sideLbl.textContent=side.toUpperCase();
+  });
+  function resetFlow(){
+    olines.forEach(function(l){l.classList.remove('show');});
+    ores.classList.remove('show','bad','good','pend');
+    nextrow.style.display='none';
+  }
+  function placeOrder(){
+    placeBtn.disabled=true; resetFlow();
+    hintline.textContent='Order working. Watch the confirmations, then the exchange link.';
+    var delays=[350,1100,1900];
+    olines.forEach(function(l,i){ setTimeout(function(){ l.classList.add('show'); },delays[i]); });
+    setTimeout(function(){
+      var third=olines[2];
+      third.classList.remove('wait'); third.classList.add('bad');
+      third.querySelector('.oi').innerHTML='<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      third.querySelector('span:last-child').textContent='The line to the exchange dropped. No confirmation arrived.';
+      ores.className='oresult pend show';
+      oresTag.textContent='OPEN PENDING';
+      oresTitle.textContent='The exchange went quiet';
+      oresBody.innerHTML='Your order is <b>OPEN PENDING</b>. Zerodha lost its line to the exchange and does not yet know whether your order was accepted, rejected, or never seen. By design, this is reconciled after the close. So: are you holding 50 shares right now? Neither you nor your screen can say. What do you do?';
+      nextrow.style.display='flex';
+      placeBtn.disabled=false;
+      hintline.textContent='You have two honest options, and both are bad. Try one.';
+    },3100);
+  }
+  placeBtn.addEventListener('click',placeOrder);
+  retryBtn.addEventListener('click',function(){
+    ores.className='oresult bad show';
+    oresTag.textContent='DOUBLED';
+    oresTitle.textContent='You may now hold 100 shares';
+    oresBody.innerHTML='You sent a second order. If the first one did reach the exchange, you now hold <b>100 shares, not 50</b>. Kite could not stop you, because it never knew the first order\'s fate. The retry felt safe. It was the trap.';
+    nextrow.style.display='none';
+    hintline.textContent='This is the double-order trap. Chapter 3 closes it with an order key.';
+  });
+  waitBtn.addEventListener('click',function(){
+    ores.className='oresult bad show';
+    oresTag.textContent='EXPOSED';
+    oresTitle.textContent='You are flying blind';
+    oresBody.innerHTML='You wait. The market moves. You still cannot see your position. If it filled, you are exposed and <b>cannot place a stop-loss against a position you cannot see</b>. If it did not, you have missed the move. Waiting is not safety. It is just a slower kind of not knowing.';
+    nextrow.style.display='none';
+    hintline.textContent='Neither option is safe, because the screen never told you the truth.';
+  });
+
+  /* ---------- Chapter 2: pipeline ---------- */
+  var linkToggle=document.getElementById('linkToggle');
+  var links=[].slice.call(document.querySelectorAll('#pipe .plink'));
+  var exNode=document.getElementById('exNode');
+  var readout=document.getElementById('readout'), readoutV=document.getElementById('readout-v');
+  var linked=true;
+  function renderLink(){
+    if(linked){
+      linkToggle.classList.add('on');
+      links.forEach(function(l){l.classList.remove('dead');});
+      exNode.classList.remove('frozen');
+      readout.classList.remove('dead');
+      readoutV.innerHTML='<b>Confirmed.</b> The exchange acknowledged the order and Kite shows the real fill. Every link is live, so the number on your screen is backed by the order book.';
+    } else {
+      linkToggle.classList.remove('on');
+      links[2].classList.add('dead'); links[1].classList.add('dead');
+      links[0].classList.remove('dead');
+      exNode.classList.add('frozen');
+      readout.classList.add('dead');
+      readoutV.innerHTML='<b>OPEN PENDING.</b> Your order sits in Zerodha\'s system, past the app but not confirmed by the exchange. It may be filled. It may be rejected. Zerodha cannot tell until the line is back, and it will not reconcile until after the close. Your screen keeps showing a status it cannot vouch for.';
+    }
+  }
+  linkToggle.addEventListener('click',function(){ linked=!linked; renderLink(); });
+  renderLink();
+
+  /* ---------- Chapter 3a: planks ---------- */
+  var ptabs=document.getElementById('ptabs');
+  var panels=[].slice.call(document.querySelectorAll('.ppanel'));
+  ptabs.addEventListener('click',function(e){
+    var b=e.target.closest('.ptab'); if(!b)return;
+    var i=+b.getAttribute('data-p');
+    [].forEach.call(ptabs.children,function(c){c.classList.remove('on');}); b.classList.add('on');
+    panels.forEach(function(p){p.classList.toggle('on',+p.getAttribute('data-panel')===i);});
+  });
+
+  /* ---------- Chapter 3a: confidence slider ---------- */
+  var confRange=document.getElementById('confRange'), confVal=document.getElementById('confVal'),
+      confBadge=document.getElementById('confBadge'), confH=document.getElementById('confH'),
+      confP=document.getElementById('confP'), confState=document.getElementById('confState');
+  function renderConf(){
+    var s=+confRange.value; confVal.textContent=s+'s';
+    var bg,bd,ink,badge,h,p;
+    if(s<2){ bg='var(--green-tint)';bd='var(--green-line)';ink='var(--green-deep)';badge='Confirmed';
+      h='You are in the trade'; p='The exchange acknowledged this order '+s+' second'+(s===1?'':'s')+' ago. Kite can show the fill as final, because there is a record behind it.'; }
+    else if(s<20){ bg='var(--amber-tint)';bd='var(--amber-line)';ink='var(--amber)';badge='Sent, unconfirmed';
+      h='Sent, waiting on the exchange'; p='The order left Zerodha '+s+' seconds ago but the acknowledgement has not come back. Kite shows it as working, with the clock visible, never as done.'; }
+    else { bg='var(--red-tint)';bd='var(--red-line)';ink='var(--red-ink)';badge='Unknown';
+      h='We genuinely do not know'; p='It has been '+s+' seconds with no word from the exchange. The honest state is unknown, and the screen says exactly that, so you can decide with your eyes open.'; }
+    confState.style.background=bg; confState.style.borderColor=bd;
+    confBadge.style.background=bg; confBadge.style.color=ink; confBadge.style.border='1px solid '+bd;
+    confBadge.textContent=badge; confH.textContent=h; confP.textContent=p;
+  }
+  confRange.addEventListener('input',renderConf); renderConf();
+
+  /* ---------- Chapter 3b: idempotency ---------- */
+  var idemToggle=document.getElementById('idemToggle'), tap2=document.getElementById('tap2'),
+      idemReset=document.getElementById('idemReset'), obook=document.getElementById('obook'),
+      idemOut=document.getElementById('idemOut');
+  var idemOn=true, orderKey='OT-8841-A';
+  function idemRender(rows,cls,h,p){
+    if(!rows.length){ obook.innerHTML='<div class="empty">no orders yet</div>'; }
+    else {
+      obook.innerHTML=rows.map(function(r){
+        return '<div class="or'+(r.dup?' dup':'')+'"><span class="bq">'+r.tag+'</span> buy 50 RELIANCE <span class="key">'+r.key+'</span></div>';
+      }).join('');
+    }
+    idemOut.className='sim-out '+cls;
+    idemOut.innerHTML='<div class="h">'+h+'</div><p>'+p+'</p>';
+  }
+  idemToggle.addEventListener('click',function(){ idemOn=!idemOn; idemToggle.classList.toggle('on',idemOn); });
+  function resetIdem(){ idemRender([], '', 'Ready','With the key off, each tap is a fresh order. With it on, the second tap is recognised as the same one.'); }
+  idemReset.addEventListener('click',resetIdem);
+  tap2.addEventListener('click',function(){
+    if(idemOn){
+      idemRender([{tag:'LIVE',key:orderKey}], 'good',
+        'One order, as intended',
+        'The first tap created order '+orderKey+'. The second tap carried the same key, so Zerodha recognised it as the same order and returned its state. You hold <b>50 shares</b>, not 100.');
+    } else {
+      idemRender([{tag:'LIVE',key:'auto-1'},{tag:'LIVE',key:'auto-2',dup:true}], 'bad',
+        'Two orders. Position doubled.',
+        'Each tap looked brand new, so the exchange created two orders. You now hold <b>100 shares</b>. The retry felt safe and quietly doubled your position.');
+    }
+  });
+  resetIdem();
+
+  /* ---------- Chapter 4: herd sim ---------- */
+  var acToggle=document.getElementById('acToggle'), bellBtn=document.getElementById('bellBtn'),
+      bellReset=document.getElementById('bellReset'),
+      hsGot=document.getElementById('hsGot'), hsQueue=document.getElementById('hsQueue'), hsDrop=document.getElementById('hsDrop'),
+      barGot=document.getElementById('barGot'), barQueue=document.getElementById('barQueue'), barDrop=document.getElementById('barDrop'),
+      hsOut=document.getElementById('hsOut');
+  var acOn=false, running=false;
+  acToggle.addEventListener('click',function(){ acOn=!acOn; acToggle.classList.toggle('on',acOn); });
+  function setBars(g,q,d){
+    var tot=g+q+d||1;
+    barGot.style.width=(g/tot*100)+'%'; barQueue.style.width=(q/tot*100)+'%'; barDrop.style.width=(d/tot*100)+'%';
+  }
+  function bump(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  function resetBell(){
+    hsGot.textContent='0'; hsQueue.textContent='0'; hsDrop.textContent='0'; setBars(0,0,0);
+    hsOut.className='sim-out'; hsOut.innerHTML='<div class="h">Ready</div><p>A million orders want in during the first second. The question is what the system does with the ones it cannot serve instantly.</p>';
+  }
+  bellReset.addEventListener('click',function(){ if(!running) resetBell(); });
+  bellBtn.addEventListener('click',function(){
+    if(running)return; running=true; bellBtn.disabled=true;
+    var total=1000000, servedNow=Math.round(total*0.62);
+    var got=0,queue=0,drop=0, steps=34, i=0;
+    var targetGot=servedNow;
+    var targetQueue=acOn? (total-servedNow):0;
+    var targetDrop=acOn? 0:(total-servedNow);
+    var iv=setInterval(function(){
+      i++;
+      got=Math.round(targetGot*i/steps);
+      queue=Math.round(targetQueue*i/steps);
+      drop=Math.round(targetDrop*i/steps);
+      hsGot.textContent=got.toLocaleString('en-IN');
+      hsQueue.textContent=queue.toLocaleString('en-IN');
+      hsDrop.textContent=drop.toLocaleString('en-IN');
+      setBars(got,queue,drop);
+      if(i>=steps){
+        clearInterval(iv); running=false; bellBtn.disabled=false;
+        bump(hsGot);
+        if(acOn){
+          bump(hsQueue);
+          hsOut.className='sim-out good';
+          hsOut.innerHTML='<div class="h">Nobody is left guessing</div><p>The orders it could not place instantly were <b>queued, with a live position shown</b> to each trader, not dropped. Every order gets an honest answer, even if that answer is "you are number 214,003 in line".</p>';
+        } else {
+          bump(hsDrop);
+          hsOut.className='sim-out bad';
+          hsOut.innerHTML='<div class="h">Silent drops</div><p>The orders it could not serve <b>vanished with no answer</b>. Those are the OPEN PENDING and timed-out orders from the news every few months. The trader is left to guess, retry, and risk doubling.</p>';
+        }
+      }
+    },34);
+  });
+  resetBell();
+
+  /* ---------- Chapter 4: chain hover ---------- */
+  var chain=document.getElementById('chain');
+  var rungs=[].slice.call(chain.querySelectorAll('.rung'));
+  rungs.forEach(function(r){
+    r.addEventListener('mouseenter',function(){
+      var idx=+r.getAttribute('data-r');
+      rungs.forEach(function(x){ x.classList.toggle('on', +x.getAttribute('data-r')<=idx); });
+    });
+  });
+  chain.addEventListener('mouseleave',function(){ rungs.forEach(function(x){x.classList.remove('on');}); });
+
+  /* ---------- Chapter 4: edge tabs ---------- */
+  var etabs=document.getElementById('etabs');
+  var epanels=[].slice.call(document.querySelectorAll('.epanel'));
+  etabs.addEventListener('click',function(e){
+    var b=e.target.closest('.etab'); if(!b)return;
+    var i=+b.getAttribute('data-e');
+    [].forEach.call(etabs.children,function(c){c.classList.remove('on');}); b.classList.add('on');
+    epanels.forEach(function(p){p.classList.toggle('on',+p.getAttribute('data-ep')===i);});
+  });
+})();
+</script>
+</body>
+</html>

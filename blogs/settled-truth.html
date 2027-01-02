@@ -88,6 +88,7 @@
   .card p{color:var(--ink2);font-size:15.5px;line-height:1.52}
   .card p b,.card li b{color:var(--ink);font-weight:600}
   .grid{display:grid;gap:18px}
+  .grid>*{min-width:0}
   .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 
   ul.tk{list-style:none}
@@ -352,15 +353,17 @@
   /* ---- device screens : the signature interaction for 03 ---- */
   .lmark{display:inline-block;vertical-align:middle;flex-shrink:0}
   .stage{display:grid;grid-template-columns:1.5fr .92fr;gap:24px;align-items:end;margin-top:4px}
+  .stage>*{min-width:0}
   .devlabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:flex;align-items:center;gap:7px}
   .devlabel .lmark{width:12px;height:12px;color:var(--ink)}
   .webapp{border:1px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:var(--shadow)}
   .wchrome{display:flex;align-items:center;gap:11px;padding:10px 13px;background:var(--warm);border-bottom:1px solid var(--line)}
   .wdots{display:flex;gap:6px}.wdots i{width:10px;height:10px;border-radius:50%;background:#d7d3cd}
-  .waddr{flex:1;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:11px;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .waddr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:11px;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .waddr .u{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .waddr .lmark{width:11px;height:11px;color:var(--lava)}
   .wbody{padding:16px 18px 20px}
-  .wtitle{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--ink);margin-bottom:14px}
+  .wtitle{display:flex;align-items:center;gap:9px 10px;flex-wrap:wrap;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--ink);margin-bottom:14px}
   .wtitle .wtab{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:4px 9px;border-radius:7px;font-weight:600}
   .wtitle .wtab.on{background:var(--ink);color:#fff}
   .wtitle .wtab:first-of-type{margin-left:auto}
@@ -378,7 +381,8 @@
   .pcard .pv{font-family:var(--sans);font-weight:800;font-size:26px;letter-spacing:-.02em;color:var(--ink);margin:5px 0}
   .pcard .pline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink2);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
   .pcard .pline b{color:var(--ink);font-weight:700}
-  .rmini{width:100%;border-collapse:collapse}
+  .rminiwrap{overflow-x:auto;overflow-y:hidden;margin:0 -2px;scrollbar-width:thin}
+  .rmini{width:100%;border-collapse:collapse;min-width:380px}
   .rmini th{font-family:var(--mono);font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
   .rmini th.l{text-align:left}
   .rmini td{padding:12px 10px;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--line);white-space:nowrap}
@@ -468,6 +472,7 @@
   }
   @media(max-width:560px){
     body{font-size:16px}
+    .topbar .r{display:none}
     .g2,.g3,.g4,.metrics{grid-template-columns:1fr}
     .hero h1{font-size:clamp(46px,16vw,70px)}
     .plink{flex-basis:20px}
@@ -547,7 +552,7 @@
           <div class="webapp">
             <div class="wchrome">
               <span class="wdots"><i></i><i></i><i></i></span>
-              <span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> app.light.inc/accounting/bank-reconciliation</span>
+              <span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> <span class="u">app.light.inc/accounting/bank-reconciliation</span></span>
             </div>
             <div class="wbody">
               <div class="wtitle">Bank reconciliation <span class="wtab on">Accounts</span><span class="wtab">Rules</span></div>
@@ -761,12 +766,12 @@
       <div>
         <div class="devlabel"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> What the screen shows when a feed expires</div>
         <div class="webapp">
-          <div class="wchrome"><span class="wdots"><i></i><i></i><i></i></span><span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> app.light.inc/accounting/bank-reconciliation</span></div>
+          <div class="wchrome"><span class="wdots"><i></i><i></i><i></i></span><span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> <span class="u">app.light.inc/accounting/bank-reconciliation</span></span></div>
           <div class="wbody">
             <div class="wtitle">Bank reconciliation <span class="wtab on">Accounts</span><span class="wtab">Rules</span></div>
-            <table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Difference</th></tr></thead><tbody>
+            <div class="rminiwrap"><table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Difference</th></tr></thead><tbody>
               <tr><td class="l"><span class="acct">BANK USD<i>USD account</i></span></td><td><span class="sync-chip down"><span class="pd"></span>Feed down</span></td><td class="big">$142,800.00</td><td class="diff0">$0.00</td></tr>
-            </tbody></table>
+            </tbody></table></div>
           </div>
         </div>
       </div>
@@ -1135,9 +1140,9 @@
     for(var k=0;k<tlStops.length;k++) tlStops[k].classList.toggle('on',k===i);
     if(!stMode){
       webRecon.innerHTML=
-        '<table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Ledger</th><th>Difference</th></tr></thead><tbody>'+
+        '<div class="rminiwrap"><table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Ledger</th><th>Difference</th></tr></thead><tbody>'+
         '<tr><td class="l"><span class="acct">BANK USD<i>USD account</i></span></td><td>'+chip+'</td><td class="big">'+fmt2(SCREEN)+'</td><td>'+fmt2(SCREEN)+'</td><td class="diff0">$0.00</td></tr>'+
-        '</tbody></table>';
+        '</tbody></table></div>';
       phoneCash.innerHTML=
         '<div class="pcard"><div class="pk">USD account</div><div class="pv">'+fmt2(SCREEN)+'</div>'+
         '<div class="pline"><span>Bank balance</span>'+chip+'</div></div>';

@@ -376,6 +376,26 @@
         font-size: 12px;
         color: var(--muted);
       }
+      .reel-frame {
+        position: relative;
+        border: 1px solid rgba(18, 42, 62, 0.14);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #122a3e;
+        box-shadow: 0 30px 60px -34px rgba(18, 42, 62, 0.45);
+      }
+      .reel-frame video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      .reel-cap {
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
 
       .about-grid {
         display: grid;
@@ -920,6 +940,7 @@
       <div class="nav-inner">
         <a href="#top" class="brand"><b>tanishq</b> / ship</a>
         <nav class="nav-links" id="navlinks">
+          <a href="#reel">the reel</a>
           <a href="#about">about</a>
           <a href="#work">shipped</a>
           <a href="#skills">toolchain</a>
@@ -933,6 +954,7 @@
         </button>
       </div>
       <div class="mobile-menu" id="mobilemenu">
+        <a href="#reel">the reel</a>
         <a href="#about">about</a>
         <a href="#work">shipped</a>
         <a href="#skills">toolchain</a>
@@ -1092,6 +1114,21 @@
         </div>
       </div>
 
+      <!-- REEL -->
+      <section class="sec" id="reel">
+        <div class="sec-head reveal">
+          <span class="idx">00</span><h2>The reel</h2>
+          <span class="meta">// 2 minutes, sound on</span>
+        </div>
+        <div class="reel-frame">
+          <video controls preload="metadata" playsinline poster="assets/tc-reel-poster.jpg" width="1920" height="1080">
+            <source src="assets/tc-reel.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <div class="reel-cap">fig 00 / who he is, what he ships, the truth-finding streak / drawn to build</div>
+      </section>
+
       <!-- ABOUT -->
       <section class="sec" id="about">
         <div class="sec-head reveal">
@@ -1196,7 +1233,7 @@
             </p>
           </div>
           <div class="tl g reveal">
-            <div class="tm">2024 — present</div>
+            <div class="tm">2024 to present</div>
             <div class="tt">Indie Developer, VibeRun <span class="pill g">completed</span></div>
             <div class="org">Personal Project</div>
             <p class="td">
@@ -1206,7 +1243,7 @@
             </p>
           </div>
           <div class="tl g reveal">
-            <div class="tm">Aug 2024 — Aug 2025</div>
+            <div class="tm">Aug 2024 to Aug 2025</div>
             <div class="tt">Content Writer <span class="pill g">completed</span></div>
             <div class="org">National Service Scheme (NSS), KIIT School of Computer Engineering</div>
             <p class="td">
@@ -1217,7 +1254,7 @@
             </p>
           </div>
           <div class="tl b reveal">
-            <div class="tm">2023 — present, expected May 2027</div>
+            <div class="tm">2023 to present, expected May 2027</div>
             <div class="tt">B.Tech, Computer Science Engineering <span class="pill b">education</span></div>
             <div class="org">KIIT University, Bhubaneswar, Odisha</div>
             <p class="td">
@@ -1227,7 +1264,7 @@
             </p>
           </div>
           <div class="tl reveal">
-            <div class="tm">2021 — 2023</div>
+            <div class="tm">2021 to 2023</div>
             <div class="tt">Head Boy <span class="pill">leadership</span></div>
             <div class="org">Paramount International School, Delhi (Class XI and XII)</div>
             <p class="td">
@@ -1327,7 +1364,7 @@
 
     <footer>
       <div class="foot-inner">
-        <div>Tanishq Choudhury — 2027</div>
+        <div>Tanishq Choudhury · 2027</div>
         <div class="foot-links">
           <a href="https://github.com/akatanishqc" target="_blank" rel="noopener">GitHub</a>
           <a href="https://www.linkedin.com/in/tanishq-choudhury/" target="_blank" rel="noopener">LinkedIn</a>

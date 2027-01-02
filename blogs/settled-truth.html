@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settled Truth</title>
+<meta name="description" content="An independent teardown of Light's bank reconciliation screen: the balance you cannot trust yet, and a freshness-and-provenance layer that makes the ledger say exactly what it knows. Built on Light's own help center." />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Rethink+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  /* Settled Truth :: Light-native warm theme. lava=problem/stale/cannot-confirm, sage=reconciled/fix, honey=in-transit.
+     A four-chapter self-review: open the account, behind the screen, the fix, the system. Interactive throughout.
+     Built from Light's own help center. No em dashes anywhere, by house rule. */
+  :root{
+    --lava:#ff4800; --lava-2:#e8521f; --lava-ink:#c2361a; --lava-paper:#ffede5; --lava-tint:#f5ceba; --lava-line:#f1c4b0;
+    --ink:#1f2022; --ink2:#4d4d4d; --mute:#86868b; --faint:#b9b9bc;
+    --paper:#ffffff; --bg:#fafafa; --cream:#ffede5; --warm:#fbf4e7;
+    --hair:rgba(31,32,34,.12); --line:rgba(31,32,34,.10); --line2:rgba(31,32,34,.20);
+    --good:#3e6b4e; --good-deep:#2f5a3e; --good-tint:#e7ede7; --good-line:#c4d2c4;
+    --amber:#9a6b15; --amber-deep:#7c5310; --amber-tint:#fbf4e7; --amber-line:#ecd9b0;
+    --panel:#1f2022;
+    --serif:'Lora',Georgia,'Times New Roman',serif;
+    --sans:'Rethink Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --wrap:1080px;
+    --r:18px; --r-lg:24px; --r-sm:11px;
+    --shadow:0 26px 50px -20px rgba(31,32,34,.22),0 2px 6px rgba(31,32,34,.06);
+    --shadow-sm:0 16px 32px -16px rgba(31,32,34,.16),0 1px 3px rgba(31,32,34,.05);
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  ::selection{background:var(--lava);color:#fff}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+  .narrow{max-width:760px}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.018em;line-height:1.06;text-wrap:balance;color:var(--ink)}
+  h2{font-size:clamp(30px,5vw,50px);font-weight:500}
+  h3{font-size:clamp(20px,2.9vw,28px)}
+  .lead{font-size:clamp(17px,2vw,21px);line-height:1.5;color:var(--ink2);font-weight:400}
+  p{color:var(--ink2)}
+  strong{font-weight:600;color:var(--ink)}
+  .tnum{font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--mono)}
+
+  .prog{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--lava);z-index:100}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;justify-content:space-between;align-items:center;
+    padding:13px 24px;background:rgba(255,237,229,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--lava-line)}
+  .topbar a{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em;text-decoration:none;color:var(--ink);
+    display:inline-flex;align-items:center;gap:7px}
+  .topbar .r{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--lava-ink);font-weight:600}
+
+  section{position:relative;padding:clamp(56px,9vh,104px) 0}
+  .sec-cream{background:var(--cream)}
+  .sec-white{background:var(--paper)}
+  .sec-warm{background:var(--warm)}
+  .sec-line{border-top:1px solid var(--line)}
+  section[id],div[id]{scroll-margin-top:66px}
+
+  .chapter{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+  .chapter .cn{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--ink);border-radius:999px;padding:6px 13px;white-space:nowrap}
+  .chapter .cl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+  .chapter .ln{height:1px;flex:1;background:var(--line)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--sans);font-weight:600;
+    font-size:15px;border-radius:999px;padding:12px 22px;border:1.5px solid transparent;transition:transform .18s cubic-bezier(.34,1.4,.64,1),box-shadow .2s,background .2s;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#000}
+  .btn-lava{background:var(--lava);color:#fff}
+  .btn-lava:hover{background:var(--lava-2)}
+  .btn-good{background:var(--good);color:#fff}
+  .btn-good:hover{background:var(--good-deep)}
+  .btn-o{background:transparent;color:var(--ink);border-color:var(--line2)}
+  .btn-o:hover{background:rgba(31,32,34,.05)}
+  .btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line2)}
+  .btn-ghost:hover{background:var(--warm)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .btn-sm{font-size:13.5px;padding:9px 15px}
+
+  .card{background:var(--paper);border:1px solid var(--hair);border-radius:var(--r);padding:22px;box-shadow:var(--shadow-sm)}
+  .card p{color:var(--ink2);font-size:15.5px;line-height:1.52}
+  .card p b,.card li b{color:var(--ink);font-weight:600}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+
+  ul.tk{list-style:none}
+  ul.tk li{position:relative;padding-left:20px;margin-bottom:9px;color:var(--ink2);font-size:15px;line-height:1.5}
+  ul.tk li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--mute)}
+  ul.tk.g li::before{background:var(--good)}ul.tk.r li::before{background:var(--lava)}ul.tk.a li::before{background:var(--amber)}
+
+  .js .rv{opacity:0;transform:translateY(16px)}
+  .js .rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+
+  /* hero */
+  .hero{background:var(--cream);padding-top:112px;padding-bottom:0;overflow:hidden;position:relative}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:var(--paper);
+    clip-path:polygon(0 100%,100% 100%,100% 0)}
+  .hero .wrap{position:relative;z-index:2;padding-bottom:86px;max-width:900px}
+  .hero .eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--lava-ink);display:inline-flex;align-items:center;gap:9px}
+  .hero .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--lava)}
+  .hero h1{font-family:var(--serif);font-size:clamp(52px,10.5vw,116px);font-weight:500;letter-spacing:-.03em;line-height:.94;margin:18px 0 0;color:var(--ink)}
+  .hero .thesis{margin-top:24px;font-size:clamp(17px,2.1vw,22px);line-height:1.5;color:var(--ink2);max-width:680px}
+  .hero .thesis b{color:var(--ink);font-weight:600}
+  .hero .by{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  .hero .by .nm{color:var(--ink);font-weight:600}
+  .hero .by .sep{color:var(--faint)}
+  .hero .cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .walkmap{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}
+  .walkmap a{font-family:var(--mono);font-size:12px;font-weight:500;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--lava-line);border-radius:999px;padding:10px 15px;display:inline-flex;gap:8px;align-items:center;transition:background .15s,transform .15s}
+  .walkmap a .d{color:var(--lava-ink);font-weight:700}
+  .walkmap a:hover{background:#fff;transform:translateY(-1px)}
+
+  /* reconciliation table (the signature component) */
+  .recon{background:var(--paper);border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+  .recon .rhead{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--warm)}
+  .recon .rhead .dot3{display:flex;gap:6px}.recon .rhead .dot3 i{width:10px;height:10px;border-radius:50%;background:#d7d3cd}
+  .recon .rhead .ttl{font-weight:600;font-size:14px}
+  .recon .rhead .tab{margin-left:auto;display:flex;gap:4px}
+  .recon .rhead .tab span{font-family:var(--mono);font-size:11px;color:var(--mute);padding:5px 10px;border-radius:8px}
+  .recon .rhead .tab span.on{background:var(--ink);color:#fff}
+  .rtable{width:100%;border-collapse:collapse}
+  .rtable th{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:right;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .rtable th.l{text-align:left}
+  .rtable td{padding:15px 16px;text-align:right;font-family:var(--mono);font-size:14px;color:var(--ink2);border-bottom:1px solid var(--line);white-space:nowrap}
+  .rtable tr:last-child td{border-bottom:0}
+  .rtable td.l{text-align:left}
+  .rtable .acct{font-family:var(--sans);font-weight:600;color:var(--ink);font-size:14.5px}
+  .rtable .acct i{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400;font-style:normal;margin-top:2px}
+  .rtable .big{font-family:var(--sans);font-weight:700;color:var(--ink);font-size:15px}
+  .sync-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--good-line);background:var(--good-tint);color:var(--good-deep)}
+  .sync-chip.stale{border-color:var(--amber-line);background:var(--amber-tint);color:var(--amber-deep)}
+  .sync-chip.down{border-color:var(--lava-line);background:var(--lava-paper);color:var(--lava-ink)}
+  .sync-chip .pd{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .diff0{color:var(--good-deep);font-weight:600}
+
+  .splitread{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .readbox{border:1px solid var(--line);border-radius:var(--r);padding:17px 18px;background:var(--paper)}
+  .readbox.bank{border-color:var(--lava-line);background:var(--lava-paper)}
+  .readbox .rk{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .readbox.bank .rk{color:var(--lava-ink)}
+  .readbox .rv{font-family:var(--sans);font-weight:700;font-size:30px;letter-spacing:-.02em;color:var(--ink);line-height:1}
+  .readbox.bank .rv{color:var(--lava-ink)}
+  .readbox .rs{font-family:var(--mono);font-size:11.5px;color:var(--ink2);margin-top:9px;line-height:1.5}
+  .readbox .rs b{color:var(--ink)}
+
+  .verdict{margin-top:16px;border-radius:var(--r);padding:15px 18px;border:1px solid var(--line);background:var(--warm);font-size:14.5px;color:var(--ink2);line-height:1.55;transition:all .25s}
+  .verdict.bad{background:var(--lava-paper);border-color:var(--lava-line)}
+  .verdict.ok{background:var(--good-tint);border-color:var(--good-line)}
+  .verdict b{color:var(--ink)}
+  .verdict.bad b{color:var(--lava-ink)}
+
+  .tryit{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .tryit .tp{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--lava);color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap;flex-shrink:0}
+  .tryit .ti{font-size:14.5px;color:var(--ink2);line-height:1.5;flex:1;min-width:220px}
+  .tryit .ti b{color:var(--ink);font-weight:600}
+
+  .takeaway{display:flex;gap:13px;margin-top:18px;border:1px solid var(--good-line);border-radius:var(--r);background:var(--good-tint);padding:15px 18px}
+  .takeaway .tk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--good-deep);white-space:nowrap;padding-top:2px}
+  .takeaway p{font-size:14.5px;color:var(--ink2);line-height:1.55;margin:0}
+  .takeaway p b{color:var(--good-deep);font-weight:600}
+  .why{display:flex;gap:13px;margin-top:14px;border:1px solid var(--amber-line);border-radius:var(--r);background:var(--amber-tint);padding:15px 18px}
+  .why .tk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--amber-deep);white-space:nowrap;padding-top:2px}
+  .why p{font-size:14.5px;color:var(--ink2);line-height:1.55;margin:0}.why p b{color:var(--amber-deep);font-weight:600}
+
+  /* pipeline */
+  .panel{background:var(--paper);border:1px solid var(--hair);border-radius:var(--r-lg);padding:clamp(18px,3vw,30px);box-shadow:var(--shadow-sm)}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .panel-head .ttl{font-weight:600;font-size:16px;font-family:var(--sans)}
+  .pipe{display:flex;align-items:flex-start;gap:0;flex-wrap:wrap;justify-content:center}
+  .pnode{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;flex:1;min-width:94px}
+  .pnode .nb{width:60px;height:60px;border-radius:14px;border:1.5px solid var(--line2);background:var(--warm);display:grid;place-items:center;color:var(--ink2);transition:all .2s}
+  .pnode .nb svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .pnode.stale .nb{border-color:var(--amber);color:var(--amber-deep);background:var(--amber-tint)}
+  .pnode.frozen .nb{border-color:var(--lava);color:var(--lava-ink);background:var(--lava-paper)}
+  .pnode .lb{font-family:var(--mono);font-size:10.5px;color:var(--mute);line-height:1.35}
+  .pnode.stale .lb,.pnode.frozen .lb{color:var(--ink);font-weight:600}
+  .plink{flex:0 0 34px;height:3px;background:var(--good);border-radius:3px;margin-top:29px;position:relative;overflow:hidden}
+  .plink.slow{background:var(--amber);background-image:repeating-linear-gradient(90deg,transparent,transparent 5px,var(--paper) 5px,var(--paper) 8px)}
+  .plink.dead{background:var(--lava-tint);background-image:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--paper) 4px,var(--paper) 7px)}
+  .readout{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:var(--r);background:var(--warm);padding:15px 18px;min-height:74px}
+  .readout.stale{border-left-color:var(--amber);background:var(--amber-tint)}
+  .readout.dead{border-left-color:var(--lava);background:var(--lava-paper)}
+  .readout .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+  .readout .v{font-size:15px;color:var(--ink2);line-height:1.5}.readout .v b{color:var(--ink)}
+
+  .pull{border-left:3px solid var(--lava);padding:4px 0 4px 22px;margin:30px 0}
+  .pull .q{font-family:var(--serif);font-weight:500;font-size:clamp(20px,2.6vw,27px);line-height:1.32;color:var(--ink);font-style:italic}
+  .pull .src{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--mute);font-style:normal}
+  .pull .src a{color:var(--lava-ink);text-decoration:none;border-bottom:1px solid var(--lava-line)}
+
+  /* toggles */
+  .switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--ink2)}
+  .toggle{width:52px;height:30px;border-radius:999px;background:#d8d4ce;border:none;position:relative;transition:background .2s;flex-shrink:0}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:left .2s}
+  .toggle.on{background:var(--good)}.toggle.on::after{left:25px}
+  .toggle.lava.on{background:var(--lava)}
+
+  /* sync slider / freshness */
+  .conf-wrap{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+  .conf-ctl label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .conf-ctl .big{font-family:var(--sans);font-weight:800;font-size:46px;line-height:1;margin:6px 0 14px;letter-spacing:-.02em;color:var(--ink)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
+    background:linear-gradient(90deg,var(--good) 0%,var(--amber) 48%,var(--lava) 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab;box-shadow:var(--shadow-sm)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab}
+  .conf-ctl .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:8px}
+  .conf-ctl .thr{margin-top:14px;font-size:13px;color:var(--mute)}
+  .conf-state{border-radius:var(--r);border:1px solid var(--line);padding:20px;background:var(--paper);transition:all .25s}
+  .conf-state .badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .conf-state h4{font-family:var(--serif);font-size:20px;font-weight:600;margin:13px 0 7px}
+  .conf-state p{font-size:14px;color:var(--ink2);line-height:1.5}
+  .conf-state .sku{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2)}
+
+  /* planks */
+  .ptabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .ptab{border:1.5px solid var(--line);background:var(--paper);border-radius:var(--r);padding:13px 16px;text-align:left;transition:all .18s;flex:1;min-width:175px}
+  .ptab:hover{border-color:var(--lava)}
+  .ptab.on{border-color:var(--ink);background:var(--warm);box-shadow:var(--shadow-sm)}
+  .ptab .num{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--lava-ink)}
+  .ptab .role{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+  .ptab .nm{font-family:var(--serif);font-weight:600;font-size:17px;margin-top:3px;color:var(--ink)}
+  .ppanel{display:none}.ppanel.on{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* three-line balance */
+  .balcard{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper);box-shadow:var(--shadow-sm)}
+  .balrow{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .balrow:last-child{border-bottom:0}
+  .balrow .bl{font-size:13.5px;color:var(--ink2)}
+  .balrow .bl b{display:block;font-family:var(--sans);font-weight:600;color:var(--ink);font-size:14.5px}
+  .balrow .bl i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+  .balrow .bv{font-family:var(--sans);font-weight:700;font-size:18px;color:var(--ink);letter-spacing:-.01em}
+  .balrow.rec{background:var(--good-tint)}.balrow.rec .bv{color:var(--good-deep)}
+  .balrow.trn{background:var(--amber-tint)}.balrow.trn .bv{color:var(--amber-deep)}
+  .balrow.avl{background:var(--paper)}
+  .balrow.one .bv{color:var(--ink)}
+  .balcap{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;line-height:1.5}
+
+  /* provenance rows */
+  .prov{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper);box-shadow:var(--shadow-sm)}
+  .prov .ph{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:11px 16px;border-bottom:1px solid var(--line);background:var(--warm);display:flex;justify-content:space-between}
+  .prow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .prow:last-child{border-bottom:0}
+  .prow .pi{font-weight:600;color:var(--ink)}
+  .prow .pi i{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400;margin-top:2px}
+  .prow .amt{font-family:var(--mono);font-size:13px;color:var(--ink2)}
+  .pbadge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.03em;padding:4px 9px;border-radius:999px;white-space:nowrap;background:var(--good-tint);color:var(--good-deep);border:1px solid var(--good-line);opacity:0;transition:opacity .25s}
+  .pbadge.show{opacity:1}
+  .pbadge.weak{background:var(--amber-tint);color:var(--amber-deep);border-color:var(--amber-line)}
+  .prow.flag{background:var(--amber-tint)}
+
+  /* difference decomposition */
+  .diffbar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;margin:14px 0}
+  .diffbar i{height:100%;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .diffbar .d-time{background:var(--amber)}
+  .diffbar .d-unx{background:var(--lava)}
+  .diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+  .diffq{border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .diffq.time{background:var(--amber-tint);border-color:var(--amber-line)}
+  .diffq.unx{background:var(--lava-paper);border-color:var(--lava-line)}
+  .diffq .dk{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+  .diffq.time .dk{color:var(--amber-deep)}.diffq.unx .dk{color:var(--lava-ink)}
+  .diffq .dv{font-family:var(--sans);font-weight:800;font-size:26px;margin:7px 0 4px;letter-spacing:-.02em;color:var(--ink)}
+  .diffq p{font-size:13px;color:var(--ink2);line-height:1.5}
+
+  .callout{border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:var(--r);background:var(--warm);padding:16px 18px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+  .callout b{color:var(--ink)}
+
+  /* receipts */
+  .exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:16px;margin-top:26px}
+  .exhibit{border:1px solid var(--hair);border-radius:var(--r);background:var(--paper);padding:18px 19px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px}
+  .exhibit .eh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .exhibit .tag{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--lava-paper);color:var(--lava-ink)}
+  .exhibit .tag.doc{background:var(--warm);color:var(--ink2)}
+  .exhibit .dt{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-left:auto}
+  .exhibit h4{font-family:var(--serif);font-weight:600;font-size:16px;color:var(--ink);line-height:1.3}
+  .exhibit .q{font-size:13.5px;color:var(--ink2);line-height:1.55;border-left:2px solid var(--line2);padding-left:12px}
+  .exhibit .lk{font-family:var(--mono);font-size:11px;margin-top:auto;padding-top:4px}
+  .exhibit .lk a{color:var(--lava-ink);text-decoration:none;border-bottom:1px solid var(--lava-line);word-break:break-word}
+  .liveflag{display:inline-flex;align-items:center;gap:9px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--good-deep);background:var(--good-tint);border:1px solid var(--good-line);border-radius:999px;padding:9px 16px;font-weight:600}
+  .liveflag .pd{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(62,107,78,.5);animation:pulse 1.9s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,107,78,.45)}70%{box-shadow:0 0 0 7px rgba(62,107,78,0)}100%{box-shadow:0 0 0 0 rgba(62,107,78,0)}}
+
+  /* reframe */
+  .reframe{background:var(--ink);border-radius:var(--r-lg);padding:clamp(28px,5vw,52px);text-align:center}
+  .reframe .big{font-family:var(--serif);font-weight:500;font-size:clamp(22px,3.3vw,33px);line-height:1.24;color:#fff}
+  .reframe .big u{text-decoration-color:var(--lava);text-underline-offset:5px;text-decoration-thickness:2px}
+  .reframe p{margin:18px auto 0;max-width:640px;color:#cfcfcf;font-size:16px}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .met{border:1px solid var(--hair);border-radius:var(--r);padding:20px;background:var(--paper);box-shadow:var(--shadow-sm)}
+  .met.bad{background:var(--lava-paper);border-color:var(--lava-line)}
+  .met.good{background:var(--good-tint);border-color:var(--good-line)}
+  .met.warm{background:var(--amber-tint);border-color:var(--amber-line)}
+  .met .v{font-family:var(--sans);font-weight:800;font-size:clamp(24px,3.2vw,34px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+  .met.bad .v{color:var(--lava-ink)}.met.good .v{color:var(--good-deep)}.met.warm .v{color:var(--amber-deep)}
+  .met .l{margin-top:9px;font-size:13px;color:var(--ink2);line-height:1.4}
+  .met .s{margin-top:7px;font-family:var(--mono);font-size:10px;color:var(--mute)}
+
+  /* sim */
+  .livestats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .lstat{border:1px solid var(--line);border-radius:var(--r);background:var(--warm);padding:13px 10px;text-align:center}
+  .lstat .v{font-family:var(--sans);font-weight:800;font-size:25px;line-height:1;display:inline-block;color:var(--ink)}
+  .lstat .l{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+  .lstat.got .v{color:var(--good-deep)}.lstat.stale .v{color:var(--amber-deep)}.lstat.block .v{color:var(--lava-ink)}
+  .lstat .v.bump{animation:cbump .42s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes cbump{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .bars{height:26px;border-radius:9px;overflow:hidden;display:flex;border:1px solid var(--line);background:#fff}
+  .bars i{height:100%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bars .bg-got{background:var(--good)}.bars .bg-stale{background:var(--amber)}.bars .bg-block{background:var(--lava)}
+  .sim-out{margin-top:16px;border-radius:var(--r);padding:16px 18px;border:1px solid var(--line);background:var(--warm);transition:all .3s}
+  .sim-out.bad{background:var(--lava-paper);border-color:var(--lava-line)}
+  .sim-out.good{background:var(--good-tint);border-color:var(--good-line)}
+  .sim-out .h{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--ink)}
+  .sim-out.bad .h{color:var(--lava-ink)}.sim-out.good .h{color:var(--good-deep)}
+  .sim-out p{font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.5}
+
+  /* chain */
+  .chain{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+  .rung{flex:1;min-width:108px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--paper);padding:13px 10px;text-align:center}
+  .rung .lv{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+  .rung .nm{font-family:var(--serif);font-weight:600;font-size:15px;margin-top:4px}
+  .rung .st{font-size:10.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+  .rung.on{border-color:var(--good);background:var(--good-tint)}
+  .rung.on .nm{color:var(--good-deep)}
+  .carrow{flex:0 0 20px;text-align:center;color:var(--faint);margin-top:18px}
+
+  /* edge tabs */
+  .etabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .etab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 17px;font-weight:600;font-size:13.5px;color:var(--ink2);font-family:var(--sans);transition:all .15s}
+  .etab:hover{border-color:var(--lava)}
+  .etab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .epanel{display:none}.epanel.on{display:block;animation:fade .3s ease}
+
+  /* rows */
+  .rows{border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;background:var(--paper);box-shadow:var(--shadow-sm)}
+  .row{display:grid;grid-template-columns:210px 1fr;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .a{padding:15px 17px;border-right:1px solid var(--line);background:var(--warm)}
+  .row .a .t{font-weight:600;font-size:14px;font-family:var(--sans)}
+  .row .a .d{font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:4px}
+  .row .b{padding:15px 17px;color:var(--ink2);font-size:14.5px;line-height:1.5}.row .b b{color:var(--ink)}
+
+  /* ---- device screens : the signature interaction for 03 ---- */
+  .lmark{display:inline-block;vertical-align:middle;flex-shrink:0}
+  .stage{display:grid;grid-template-columns:1.5fr .92fr;gap:24px;align-items:end;margin-top:4px}
+  .devlabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+  .devlabel .lmark{width:12px;height:12px;color:var(--ink)}
+  .webapp{border:1px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:var(--shadow)}
+  .wchrome{display:flex;align-items:center;gap:11px;padding:10px 13px;background:var(--warm);border-bottom:1px solid var(--line)}
+  .wdots{display:flex;gap:6px}.wdots i{width:10px;height:10px;border-radius:50%;background:#d7d3cd}
+  .waddr{flex:1;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:11px;color:var(--ink2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .waddr .lmark{width:11px;height:11px;color:var(--lava)}
+  .wbody{padding:16px 18px 20px}
+  .wtitle{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--ink);margin-bottom:14px}
+  .wtitle .wtab{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:4px 9px;border-radius:7px;font-weight:600}
+  .wtitle .wtab.on{background:var(--ink);color:#fff}
+  .wtitle .wtab:first-of-type{margin-left:auto}
+  .phone{width:238px;margin:0 auto;border:9px solid #1f2022;border-radius:36px;background:#1f2022;box-shadow:var(--shadow);position:relative}
+  .phone .pnotch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:92px;height:18px;background:#1f2022;border-radius:0 0 13px 13px;z-index:3}
+  .pscreen{background:var(--cream);border-radius:27px;overflow:hidden;min-height:432px}
+  .pstatus{display:flex;justify-content:space-between;align-items:center;padding:12px 19px 4px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--ink)}
+  .pstatus .pr{display:inline-flex;gap:6px;align-items:center}
+  .pstatus .pr i{width:16px;height:9px;border:1.2px solid var(--ink);border-radius:2px;display:inline-block;position:relative}
+  .pstatus .pr i::after{content:"";position:absolute;top:1.5px;bottom:1.5px;left:1.5px;right:5px;background:var(--ink);border-radius:1px}
+  .papphead{display:flex;align-items:center;gap:8px;padding:8px 18px 12px;font-weight:700;font-size:15px;color:var(--ink)}
+  .papphead .lmark{width:15px;height:15px;color:var(--lava)}
+  .pcard{margin:0 14px 14px;background:var(--paper);border:1px solid var(--hair);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)}
+  .pcard .pk{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+  .pcard .pv{font-family:var(--sans);font-weight:800;font-size:26px;letter-spacing:-.02em;color:var(--ink);margin:5px 0}
+  .pcard .pline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink2);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .pcard .pline b{color:var(--ink);font-weight:700}
+  .rmini{width:100%;border-collapse:collapse}
+  .rmini th{font-family:var(--mono);font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .rmini th.l{text-align:left}
+  .rmini td{padding:12px 10px;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--line);white-space:nowrap}
+  .rmini tr:last-child td{border-bottom:0}
+  .rmini td.l{text-align:left}
+  .rmini .acct{font-family:var(--sans);font-weight:600;color:var(--ink);font-size:13px}
+  .rmini .acct i{display:block;font-family:var(--mono);font-size:9.5px;color:var(--mute);font-weight:400;font-style:normal;margin-top:2px}
+  .rmini .big{font-family:var(--sans);font-weight:700;color:var(--ink);font-size:13.5px}
+  .rmini .diff0{color:var(--good-deep);font-weight:600}
+  .wbal{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .wbal .wb{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .wbal .wb:last-child{border-bottom:0}
+  .wbal .wb .k{color:var(--ink2);line-height:1.3}.wbal .wb .k b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  .wbal .wb .v{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--ink)}
+  .wbal .wb.rec{background:var(--good-tint)}.wbal .wb.rec .v{color:var(--good-deep)}
+  .wbal .wb.trn{background:var(--amber-tint)}.wbal .wb.trn .v{color:var(--amber-deep)}
+  .scrub{margin-top:22px}
+  .scrub .stops{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:9px}
+  .scrub .stops span{cursor:pointer;transition:color .15s;padding:2px 3px}
+  .scrub .stops span.on{color:var(--lava-ink);font-weight:700}
+  .devnote{margin-top:16px;border-radius:var(--r);border:1px solid var(--line);border-left:3px solid var(--ink);background:var(--warm);padding:14px 17px;font-size:14.5px;color:var(--ink2);line-height:1.55;min-height:68px;transition:background .25s,border-color .25s}
+  .devnote.stale{border-left-color:var(--amber);background:var(--amber-tint)}
+  .devnote.down{border-left-color:var(--lava);background:var(--lava-paper)}
+  .devnote b{color:var(--ink)}.devnote.down b{color:var(--lava-ink)}
+  .devctl{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
+
+  /* ---- verdict section ---- */
+  .vbanner{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border:1px solid var(--lava-line);background:var(--lava-paper);border-radius:var(--r-lg);padding:clamp(20px,3vw,28px)}
+  .vbanner .vstamp{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#fff;background:var(--lava);border-radius:999px;padding:8px 15px;white-space:nowrap}
+  .vbanner .vbig{font-family:var(--serif);font-weight:600;font-size:clamp(21px,3vw,29px);color:var(--lava-ink);line-height:1.12}
+  .vbanner .vsub{font-size:14px;color:var(--ink2);margin-top:5px;line-height:1.5}
+  .vcheck{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .vc{border:1px solid var(--hair);border-radius:var(--r);background:var(--paper);padding:18px;box-shadow:var(--shadow-sm)}
+  .vc .vk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lava-ink);display:flex;align-items:center;gap:7px}
+  .vc .vk .lmark{width:12px;height:12px;color:var(--lava)}
+  .vc h4{font-family:var(--serif);font-weight:600;font-size:16px;margin:11px 0 7px;color:var(--ink);line-height:1.25}
+  .vc p{font-size:13.5px;color:var(--ink2);line-height:1.55}.vc p b{color:var(--ink)}
+  .vc .vm{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:11px;padding-top:9px;border-top:1px dashed var(--line2);word-break:break-word}
+  @media(max-width:820px){ .stage{grid-template-columns:1fr} .phone{margin:6px auto 0} .vcheck{grid-template-columns:1fr} }
+
+  /* trailer */
+  .trailer .teyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:15px}
+  .trailer .teyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--lava)}
+  .vidframe{margin:0;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;background:#171413;box-shadow:var(--shadow)}
+  .vidframe video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#171413}
+  .vidframe figcaption{font-family:var(--mono);font-size:12px;color:var(--mute);line-height:1.5;padding:12px 16px;background:var(--paper);border-top:1px solid var(--line)}
+
+  /* document + pdf */
+  .doc{background:var(--paper);border:1px solid var(--hair);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+  .doc .dhead{padding:24px clamp(20px,4vw,36px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .doc .dhead h3{font-size:clamp(22px,3vw,30px);font-weight:600}
+  .doc .dhead .sub{font-family:var(--mono);color:var(--mute);margin-top:7px;font-size:12px}
+  .doc .dhead .meta{font-family:var(--mono);font-size:11px;color:var(--mute);text-align:right;line-height:1.7}
+  .doc .dbody{padding:clamp(18px,3.4vw,36px)}
+  .part{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+  .part:first-child{border-top:0;margin-top:0;padding-top:0}
+  .part .pn{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--lava-ink)}
+  .part h4{font-family:var(--serif);font-size:21px;font-weight:600;margin:7px 0 10px}
+  .part p{font-size:15px;color:var(--ink2);line-height:1.62;margin-top:10px}
+  .part p:first-of-type{margin-top:0}
+  .part p b{color:var(--ink)}
+  .pdf-wrap{background:var(--warm);padding:clamp(10px,2vw,18px)}
+  .pdfframe{width:100%;height:min(82vh,920px);border:0;border-radius:var(--r-sm);background:#fff;display:block;box-shadow:var(--shadow-sm)}
+  .dfoot{padding:16px clamp(20px,4vw,34px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line)}
+  .dfoot .note{font-family:var(--mono);font-size:11px;color:var(--mute)}
+
+  /* footer */
+  footer{background:var(--ink);color:#e7e5e2;padding:66px 0 80px}
+  footer .top{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  footer h3{color:#fff;font-size:clamp(23px,3.4vw,34px);max-width:600px;font-weight:500}
+  footer .by{font-family:var(--mono);font-size:12px;color:#a6a4a0;line-height:1.9;text-align:right}
+  footer .by .nm{color:var(--lava);font-weight:600}
+  footer .pill{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#c9c7c3;border:1px solid #3a3b3d;border-radius:999px;padding:6px 13px}
+  footer .src{margin-top:34px;font-family:var(--mono);font-size:11px;color:#8f8d89;line-height:1.75;max-width:880px}
+  footer .src a{color:#c9c7c3}
+
+  .mt10{margin-top:10px}.mt16{margin-top:16px}.mt22{margin-top:22px}.mt30{margin-top:30px}.mt40{margin-top:40px}
+  .center{text-align:center}
+
+  @media(max-width:860px){
+    .conf-wrap,.g2,.splitread,.diffgrid{grid-template-columns:1fr}
+    .g3,.g4,.metrics{grid-template-columns:1fr 1fr}
+    .livestats{grid-template-columns:1fr 1fr 1fr}
+    .row{grid-template-columns:1fr}
+    .row .a{border-right:0;border-bottom:1px solid var(--line)}
+    .rtable .hideS{display:none}
+  }
+  @media(max-width:560px){
+    body{font-size:16px}
+    .g2,.g3,.g4,.metrics{grid-template-columns:1fr}
+    .hero h1{font-size:clamp(46px,16vw,70px)}
+    .plink{flex-basis:20px}
+    .prow{grid-template-columns:1fr auto}
+    .prow .amt{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto}
+    .js .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="topbar">
+  <a href="/">&larr; tanishqsolves.me</a>
+  <span class="r">Field note &middot; independent teardown</span>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> Field note 03 &middot; Light &middot; Bank reconciliation</span>
+    <h1>Settled Truth</h1>
+    <p class="thesis">Open Bank reconciliation and Light shows three firm numbers: <b>Bank balance</b>, <b>Ledger balance</b>, and the <b>Difference</b> between them. But the bank side is only as fresh as the last feed sync, which runs once or twice a day; it leaves out anything the bank still calls pending; and for a foreign-currency account it is not revalued until someone runs the close. This is a review of the balance you cannot trust yet, and a layer that makes the screen say exactly what it knows.</p>
+    <div class="by">
+      <span class="nm">Tanishq Choudhury</span>
+      <span class="sep">&middot;</span><span>January 2027</span>
+      <span class="sep">&middot;</span><span>Independent teardown, built only from Light's public help center</span>
+    </div>
+    <div class="cta">
+      <a class="btn btn-dark" href="#account">Start: open the account
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-o" href="#fix">Skip to the fix</a>
+    </div>
+    <nav class="walkmap">
+      <a href="#account"><span class="d">01</span> Open the account</a>
+      <a href="#behind"><span class="d">02</span> Behind the screen</a>
+      <a href="#fix"><span class="d">03</span> Settled Truth, the fix</a>
+      <a href="#system"><span class="d">04</span> The system</a>
+      <a href="#receipts"><span class="d">&bull;</span> The receipts</a>
+      <a href="#verdict"><span class="d">&bull;</span> Still open?</a>
+    </nav>
+  </div>
+</header>
+
+<!-- TRAILER -->
+<section id="watch" class="sec-white trailer rv">
+  <div class="wrap">
+    <span class="teyebrow"><span class="dot"></span>Watch &middot; the recap</span>
+    <figure class="vidframe">
+      <video controls preload="metadata" playsinline poster="settled-truth-trailer.jpg">
+        <source src="settled-truth-trailer.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="settled-truth-trailer.mp4">Download the recap (MP4)</a>.
+      </video>
+      <figcaption>A motion-graphics recap of the whole review, built from the same facts. Has a short soundtrack, so press play.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CHAPTER 1 -->
+<section id="account" class="sec-white sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">01</span><span class="cl">Open the account</span><span class="ln"></span></div>
+    <h2 class="rv">It is month-end. You open Bank reconciliation.</h2>
+    <p class="lead rv mt10" style="max-width:740px">You need to know one thing before you release this week's payment run: how much is actually in the USD account. Light shows it to you as a clean row. Bank balance, Ledger balance, a Difference of 0.00, and a reassuring "Synced" a moment ago. The most ordinary check a finance team does, many times a day.</p>
+
+    <div class="rv mt30">
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">The same USD account is open in the web app and on the phone. Drag the day forward and watch the <b>Bank balance sit perfectly still</b> while the real cash moves underneath it and the sync stamp ages. At the far end, a feed that expired and never came back. Then switch <b>Settled Truth</b> on.</span>
+      </div>
+
+      <div class="stage">
+        <div>
+          <div class="devlabel"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> Web app &middot; app.light.inc</div>
+          <div class="webapp">
+            <div class="wchrome">
+              <span class="wdots"><i></i><i></i><i></i></span>
+              <span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> app.light.inc/accounting/bank-reconciliation</span>
+            </div>
+            <div class="wbody">
+              <div class="wtitle">Bank reconciliation <span class="wtab on">Accounts</span><span class="wtab">Rules</span></div>
+              <div id="webRecon"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="devlabel">Phone &middot; Light mobile</div>
+          <div class="phone">
+            <div class="pnotch"></div>
+            <div class="pscreen">
+              <div class="pstatus"><span>9:41</span><span class="pr">5G <i></i></span></div>
+              <div class="papphead"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> Light</div>
+              <div id="phoneCash"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrub">
+        <input type="range" min="0" max="5" value="0" step="1" id="tl" aria-label="Time since last sync" />
+        <div class="stops" id="tlStops">
+          <span class="on">Now</span><span>+6h</span><span>+12h</span><span>+18h</span><span>+24h</span><span>+79d</span>
+        </div>
+      </div>
+
+      <div class="devnote" id="devNote"></div>
+
+      <div class="devctl">
+        <label class="switch"><span>Apply Settled Truth</span><button class="toggle" id="stToggle" aria-label="Apply Settled Truth"></button></label>
+        <button class="btn btn-sm btn-o" id="tlReset">Back to now</button>
+      </div>
+
+      <div class="takeaway">
+        <span class="tk">What this shows</span>
+        <p><b>The number is a photograph, not a live feed.</b> One Bank balance, shown the same way on both screens, stays frozen between syncs while money moves and the stamp ages. The 0.00 Difference is the calmest thing on screen precisely when the screen is least current.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 2 -->
+<section id="behind" class="sec-cream sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">02</span><span class="cl">Behind the screen</span><span class="ln"></span></div>
+    <h2 class="rv">Two balances, two different kinds of truth</h2>
+    <p class="lead rv mt10" style="max-width:760px">The screen lines up Bank balance and Ledger balance like two readings of one fact. They are not. The Ledger balance is Light's own posted, immutable truth. The Bank balance is a copy of the bank, and a copy is only as good as the moment it was taken. When the feed is slow, expired, or has simply not run yet, that copy quietly ages while the number on screen does not move.</p>
+
+    <div class="panel rv mt30">
+      <div class="panel-head">
+        <span class="ttl">Where the Bank balance comes from</span>
+        <label class="switch"><span>Bank feed</span><button class="toggle on" id="feedToggle" aria-label="Toggle bank feed"></button></label>
+      </div>
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">Turn the feed off, the way an expired authorization or a bank outage does. Watch the Bank balance freeze in place while the screen keeps presenting it as the account's balance.</span>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div><div class="lb">Your bank<br>(live)</div></div>
+        <div class="plink" data-link="1"></div>
+        <div class="pnode" id="feedNode"><div class="nb"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></div><div class="lb">Feed sync<br>daily / 12h</div></div>
+        <div class="plink" data-link="2"></div>
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div><div class="lb">Light<br>Bank balance</div></div>
+        <div class="plink live" data-link="3" style="background:var(--ink)"></div>
+        <div class="pnode"><div class="nb"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8"/></svg></div><div class="lb">Ledger<br>(posted truth)</div></div>
+      </div>
+      <div class="readout" id="feedReadout">
+        <div class="k">Bank balance status</div>
+        <div class="v" id="feedReadoutV"><b>Fresh.</b> The feed ran recently and booked transactions are current. The Bank balance on screen matches what your bank had posted at the last sync. Pending items are still excluded, by design, until the bank books them.</div>
+      </div>
+    </div>
+
+    <div class="pull rv">
+      <div class="q">&ldquo;Balance doesn't match your bank ... Bank feeds sync automatically on a schedule, either daily or every 12 hours. New transactions can typically take up to 24 hours to appear.&rdquo;</div>
+      <div class="src">Light Help Center &middot; <a href="https://light.inc/help/troubleshooting/common-issues" target="_blank" rel="noopener">Common Issues and Solutions, Issue 2</a>. This is Light's own documentation, listing a balance that disagrees with the bank as expected behaviour.</div>
+    </div>
+
+    <p class="lead narrow rv mt22" style="max-width:760px">Here is the same account row, twelve hours apart. The number did not change. Everything behind it did.</p>
+    <div class="grid g2 rv mt22">
+      <div>
+        <div class="recon">
+          <div class="rhead"><span class="dot3"><i></i><i></i><i></i></span><span class="ttl">09:02, feed fresh</span></div>
+          <table class="rtable"><tbody>
+            <tr><td class="l"><span class="acct">BANK USD<i>synced 2 min ago</i></span></td><td class="big tnum">$142,800.00</td><td class="tnum diff0">0.00</td></tr>
+          </tbody></table>
+        </div>
+        <div class="balcap"><b style="color:var(--good-deep)">Fresh.</b> The Bank balance was taken minutes ago. For this moment, it is a fair reading of the account.</div>
+      </div>
+      <div>
+        <div class="recon">
+          <div class="rhead"><span class="dot3"><i></i><i></i><i></i></span><span class="ttl">04:40 next day, no sync since</span></div>
+          <table class="rtable"><tbody>
+            <tr><td class="l"><span class="acct">BANK USD<i>synced 19h ago</i></span></td><td class="big tnum">$142,800.00</td><td class="tnum diff0">0.00</td></tr>
+          </tbody></table>
+        </div>
+        <div class="balcap"><b style="color:var(--amber-deep)">Stale.</b> Overnight a wire arrived and a card batch cleared. The screen still reads $142,800.00 with a 0.00 Difference. It looks identical to the fresh one, and it is now 19 hours behind.</div>
+      </div>
+    </div>
+
+    <div class="grid g3 rv mt30">
+      <div class="card">
+        <h3 style="font-size:18px">It imports booked items only</h3>
+        <p class="mt10">Light imports the transactions your bank has <b>booked</b>. A payment the bank still shows as pending appears only once the bank posts it. So money that has genuinely moved can sit outside the Bank balance for hours or days.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">It syncs on a schedule</h3>
+        <p class="mt10">Feeds run <b>daily or every 12 hours</b>, and Light polls gently in between at a rate banks treat as normal traffic. Between runs, the Bank balance is a held snapshot. You cannot safely hammer it fresher.</p>
+      </div>
+      <div class="card" style="background:var(--amber-tint);border-color:var(--amber-line)">
+        <h3 style="font-size:18px;color:var(--amber-deep)">And FX waits for the close</h3>
+        <p class="mt10">For a foreign-currency account, the balance is booked at <b>transaction-date rates</b> and only revalued when someone runs the period close. Read mid-month, the home-currency figure is not revalued truth.</p>
+      </div>
+    </div>
+
+    <div class="reframe rv mt30">
+      <div class="big">The gap is not that a feed lags.<br>It is that the screen shows a held snapshot as the <u>current balance</u>, with no age and no confidence, and a 0.00 Difference that says all is well.</div>
+      <p>A feed that syncs twice a day is a sensible, bank-friendly design. Presenting its output as a live, settled balance, with nothing on the number to say how old it is or what it leaves out, is the part worth fixing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RECEIPTS -->
+<section id="receipts" class="sec-white sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">&bull;</span><span class="cl">The receipts</span><span class="ln"></span></div>
+    <h2 class="rv">Every claim here is from Light's own help center</h2>
+    <p class="lead rv mt10" style="max-width:780px">This is an independent teardown, so it leans on the most checkable source there is: Light's own published documentation. Each card below is a behaviour Light describes in writing. None of it is a secret, and none of it is a bug. It is the current, documented design, which is exactly why the honest layer belongs on top of it.</p>
+
+    <div class="exgrid rv">
+      <div class="exhibit">
+        <div class="eh"><span class="tag">Help &middot; troubleshooting</span><span class="dt">Current</span></div>
+        <h4>"Balance doesn't match your bank" is a documented symptom</h4>
+        <div class="q">The Common Issues page lists a bank balance that disagrees with the bank under "Data Not Syncing", and explains feeds sync daily or every 12 hours, with new transactions taking up to 24 hours to appear.</div>
+        <div class="lk"><a href="https://light.inc/help/troubleshooting/common-issues" target="_blank" rel="noopener">common-issues, Issue 2</a></div>
+      </div>
+      <div class="exhibit">
+        <div class="eh"><span class="tag">Help &middot; bank rec</span><span class="dt">Current</span></div>
+        <h4>The Accounts screen shows Bank, Ledger and Difference</h4>
+        <div class="q">The reconciliation interface lists each account with its sync status, Bank balance, Ledger balance, and the Difference between the two. Three firm figures, side by side, with no age on any of them.</div>
+        <div class="lk"><a href="https://light.inc/help/bank-reconciliation/automated-reconciliation" target="_blank" rel="noopener">automated-reconciliation</a></div>
+      </div>
+      <div class="exhibit">
+        <div class="eh"><span class="tag">Help &middot; bank connection</span><span class="dt">Current</span></div>
+        <h4>Only booked transactions are imported</h4>
+        <div class="q">"Light imports booked (posted) transactions, so a pending transaction appears once your bank books it." Pending money is absent from the Bank balance until the bank posts it.</div>
+        <div class="lk"><a href="https://light.inc/help/troubleshooting/bank-connection-issues" target="_blank" rel="noopener">bank-connection-issues, Issue 3</a></div>
+      </div>
+      <div class="exhibit">
+        <div class="eh"><span class="tag">Help &middot; AI reconciliation</span><span class="dt">Current</span></div>
+        <h4>Matches apply with "no confidence score"</h4>
+        <div class="q">"Matches the engine finds are applied directly ... There's no suggestion queue, no confidence score, and no accept or reject step." A rule match and a human match look identical on the Matched tab.</div>
+        <div class="lk"><a href="https://light.inc/help/ai-features/ai-reconciliation" target="_blank" rel="noopener">ai-reconciliation</a></div>
+      </div>
+      <div class="exhibit">
+        <div class="eh"><span class="tag">Help &middot; discrepancies</span><span class="dt">Current</span></div>
+        <h4>"The longer an item remains unmatched, the more likely it's an error"</h4>
+        <div class="q">Light's own guidance says age is the signal that separates a harmless timing difference from a real error. The single Difference number, though, shows both the same way.</div>
+        <div class="lk"><a href="https://light.inc/help/bank-reconciliation/resolving-discrepancies" target="_blank" rel="noopener">resolving-discrepancies</a></div>
+      </div>
+      <div class="exhibit">
+        <div class="eh"><span class="tag doc">Help &middot; FX</span><span class="dt">Current</span></div>
+        <h4>FX revaluation waits for a human-run close</h4>
+        <div class="q">Bank-linked transactions are booked at the transaction-date rate; the balance "can also be revalued to a period-end rate," but that revaluation "is a task someone runs as part of period close," not a fixed timer.</div>
+        <div class="lk"><a href="https://light.inc/help/troubleshooting/bank-connection-issues" target="_blank" rel="noopener">bank-connection-issues, Issue 7</a></div>
+      </div>
+    </div>
+
+    <div class="liveflag rv"><span class="pd"></span>Current as of the live Light help center. This describes the product as documented today, not a past bug.</div>
+    <p class="rv mt22" style="max-width:780px;font-size:14.5px;color:var(--mute);font-family:var(--mono);line-height:1.6">Sources are linked on each card and in the footer. Account names and figures in the mockups are illustrative; the behaviours, the sync cadence, the booked-only import and the after-close revaluation are from Light's own writing. This is an independent review built entirely from Light's public documentation, not a description of Light's internal systems.</p>
+  </div>
+</section>
+
+<!-- VERDICT -->
+<section id="verdict" class="sec-cream sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">&bull;</span><span class="cl">The verdict &middot; checked against Light's public docs</span><span class="ln"></span></div>
+    <h2 class="rv">Is it already fixed? Not according to Light's current docs. It is still open.</h2>
+    <p class="lead rv mt10" style="max-width:800px">Before proposing a fix, it is worth asking whether the product already solved this. So I read Light's current, public help center end to end. It still describes a reconciliation screen that presents a Bank balance with no age on the number, no split for money in transit, and no provenance on a match. The flaw this teardown describes is the product as it documents itself today.</p>
+
+    <div class="vbanner rv mt22">
+      <span class="vstamp">Verdict &middot; still open</span>
+      <div>
+        <div class="vbig">The balance still cannot date itself.</div>
+        <div class="vsub">Verified 2 January 2027 against Light's current public help center. No freshness, in-transit or provenance layer is documented on the balance.</div>
+      </div>
+    </div>
+
+    <div class="vcheck rv">
+      <div class="vc">
+        <div class="vk"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> Public help center, today</div>
+        <h4>Accounts tab: still Bank, Ledger, Difference</h4>
+        <p>Fetched today, the Automated Bank Reconciliation article still lists each account by <b>sync status, Bank balance, Ledger balance and the Difference</b>. "Last synced" appears on the Unmatched panel, never on the balance itself, so the raw material for the fix already exists.</p>
+        <div class="vm"><a href="https://light.inc/help/bank-reconciliation/automated-reconciliation" target="_blank" rel="noopener" style="color:var(--lava-ink)">automated-reconciliation</a></div>
+      </div>
+      <div class="vc">
+        <div class="vk"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> Bank connection docs</div>
+        <h4>By design, a feed can expire and go stale</h4>
+        <p>Light's own troubleshooting pages say feeds sync only <b>daily or every 12 hours</b>, that a connection can <b>expire</b> and stop syncing, and that a balance can legitimately disagree with the bank. A firm figure on screen can be hours, or far longer, out of date, and nothing on the number says so.</p>
+        <div class="vm"><a href="https://light.inc/help/troubleshooting/bank-connection-issues" target="_blank" rel="noopener" style="color:var(--lava-ink)">bank-connection-issues</a></div>
+      </div>
+      <div class="vc">
+        <div class="vk"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> Who flagged it first</div>
+        <h4>Light itself, in its own docs</h4>
+        <p>The earliest public acknowledgment on record is Light's own troubleshooting page, which lists <b>"Balance doesn't match your bank"</b> as a known symptom and explains feeds sync only daily or every 12 hours. The first finder on record is Light itself, in writing.</p>
+        <div class="vm"><a href="https://light.inc/help/troubleshooting/common-issues" target="_blank" rel="noopener" style="color:var(--lava-ink)">common-issues, Issue 2</a></div>
+      </div>
+    </div>
+
+    <div class="grid g2 rv mt22" style="align-items:center">
+      <div>
+        <div class="devlabel"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> What the screen shows when a feed expires</div>
+        <div class="webapp">
+          <div class="wchrome"><span class="wdots"><i></i><i></i><i></i></span><span class="waddr"><svg class="lmark" viewBox="-830 280 838 838" fill="currentColor" aria-hidden="true"><rect x="-830" y="280" width="279.33" height="558.67"/><rect x="-271.33" y="280" width="279.33" height="279.33"/><rect x="-550.67" y="838.67" width="558.67" height="279.33"/></svg> app.light.inc/accounting/bank-reconciliation</span></div>
+          <div class="wbody">
+            <div class="wtitle">Bank reconciliation <span class="wtab on">Accounts</span><span class="wtab">Rules</span></div>
+            <table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Difference</th></tr></thead><tbody>
+              <tr><td class="l"><span class="acct">BANK USD<i>USD account</i></span></td><td><span class="sync-chip down"><span class="pd"></span>Feed down</span></td><td class="big">$142,800.00</td><td class="diff0">$0.00</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:15px;color:var(--ink2);line-height:1.6">This is the screen when a feed has expired and stopped syncing. The sync chip, if you go looking for it, has gone red. The Bank balance has not: it still reads a firm <b>$142,800.00</b> with a reassuring <b>0.00</b> Difference, exactly as it did the day the feed stopped. A reviewer glancing at the number has nothing on it to say how old it is.</p>
+        <div class="why" style="margin-top:14px"><span class="tk">Honest note</span><p>Every screen in this teardown is a reconstruction built from Light's public documentation, with illustrative account names and figures. Nothing here is taken from a real Light account.</p></div>
+      </div>
+    </div>
+
+    <div class="pull rv mt30">
+      <div class="q">&ldquo;A balance you cannot date is a cash position you cannot trust.&rdquo;</div>
+      <div class="src">Settled Truth &middot; this teardown. The verdict above is why the fix that follows is still worth building.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 3 -->
+<section id="fix" class="sec-white sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">03</span><span class="cl">Settled Truth, the fix</span><span class="ln"></span></div>
+    <h2 class="rv">Settled Truth</h2>
+    <p class="lead rv mt10" style="max-width:780px">Change what the screen admits, not the engine underneath. Keep the gentle sync, keep the booked-only import, keep the deterministic matcher that refuses to guess. Then make every balance carry its age, separate the money in transit from the reconciled cash, let a match say how it was made, and split the Difference into "will clear" and "investigate". Four planks, and one guardrail.</p>
+
+    <div class="rv mt30">
+      <div class="ptabs" id="ptabs">
+        <button class="ptab on" data-p="0"><div class="num">01</div><div class="role">Detect</div><div class="nm">Date the balance</div></button>
+        <button class="ptab" data-p="1"><div class="num">02</div><div class="role">Separate</div><div class="nm">Show what's in transit</div></button>
+        <button class="ptab" data-p="2"><div class="num">03</div><div class="role">Attribute</div><div class="nm">How it was matched</div></button>
+        <button class="ptab" data-p="3"><div class="num">04</div><div class="role">Explain</div><div class="nm">Split the Difference</div></button>
+      </div>
+
+      <!-- P1 freshness -->
+      <div class="ppanel on" data-panel="0">
+        <div class="grid g2">
+          <div>
+            <h3>Put an age on every balance</h3>
+            <p class="mt10" style="color:var(--ink2)">Light already records sync status and the last sync time. Surface it on the number itself, so a balance never floats free of the moment it was taken. A fresh balance looks settled; a stale one wears its age; a dead feed says so plainly, and links to renew.</p>
+            <ul class="tk g mt16">
+              <li><b>Fresh</b> means synced within the account's own cadence. Only then may the figure read as current.</li>
+              <li><b>Stale</b> means overdue for a sync. The number stands, with its age shown, never hidden.</li>
+              <li><b>Feed down</b> means the authorization expired or the bank is unreachable. The screen says "as of" the last good sync.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Drag for how long since the last successful sync. Watch the chip, and the honest line a reviewer would read, change with it.</span>
+            </div>
+            <div class="conf-wrap">
+              <div class="conf-ctl">
+                <label>Hours since last sync</label>
+                <div class="big tnum" id="frVal">1h</div>
+                <input type="range" min="0" max="48" value="1" id="frRange" />
+                <div class="scale"><span>now</span><span>24h</span><span>48h</span></div>
+                <div class="thr">Thresholds: within 13h fresh, to 26h stale, beyond that overdue or feed down.</div>
+              </div>
+              <div class="conf-state" id="frState">
+                <span class="badge" id="frBadge">Fresh</span>
+                <h4 id="frH">Safe to read as current</h4>
+                <p id="frP">Synced 1 hour ago, within this account's daily cadence. The Bank balance is a fair reading right now.</p>
+                <div class="sku">BANK USD &middot; Light Inc US &middot; feed: daily</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p><b>A reviewer who sees "as of 19h ago" makes a different call</b> than one reading a bare figure that looks live. The balance did not get more accurate. It got honest about how current it is.</p>
+        </div>
+      </div>
+
+      <!-- P2 three-line balance -->
+      <div class="ppanel" data-panel="1">
+        <div class="grid g2">
+          <div>
+            <h3>Split the balance into reconciled, in transit, available</h3>
+            <p class="mt10" style="color:var(--ink2)">Today a pending wire or an uncleared card batch is simply absent from the Bank balance, and users are told to track it in a reconciliation reserve by hand. Light already knows these buckets. Show them. One held number becomes three honest ones.</p>
+            <ul class="tk a mt16">
+              <li><b>Reconciled</b> is the booked, matched balance, with its age, the only figure allowed to look final.</li>
+              <li><b>In transit</b> is the net of known pending items, deposits in transit and outstanding payments.</li>
+              <li><b>Available (projected)</b> is the two combined, clearly labelled a projection, for the "can we release this run" question.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Flip from one number to three, then add a pending item. Reconciled never moves. In transit and the projection do.</span>
+            </div>
+            <div class="card">
+              <label class="switch" style="margin-bottom:12px"><span>Show reconciled / in transit / available</span><button class="toggle on" id="balToggle" aria-label="Toggle three-line balance"></button></label>
+              <div class="balcard" id="balCard"></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+                <button class="btn btn-sm btn-lava" id="balWire">Add pending wire +$4,000</button>
+                <button class="btn btn-sm btn-ghost" id="balReset">Reset</button>
+              </div>
+              <div class="balcap" id="balCap">One number hides the in-transit items. Three numbers show them, without ever dressing a projection up as the reconciled balance.</div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p><b>The reserve finance tracks on a sticky note becomes a line on the screen.</b> Nobody releases a payment run against a number that silently excluded the money already leaving the account.</p>
+        </div>
+      </div>
+
+      <!-- P3 provenance -->
+      <div class="ppanel" data-panel="2">
+        <div class="grid g2">
+          <div>
+            <h3>Let a match show how it was made</h3>
+            <p class="mt10" style="color:var(--ink2)">Keep the deterministic engine exactly as it is. Do not invent a fake confidence percentage. Just stamp each matched row with the basis it was matched on. An exact document-number match is strong evidence. A single-candidate amount-and-date match is a reasonable guess. Right now they look identical on the Matched tab.</p>
+            <ul class="tk g mt16">
+              <li>The engine already knows which rule fired, so the basis is free to record.</li>
+              <li>Strong and weak evidence stop looking the same, so a reviewer scans to the guesses first.</li>
+              <li>It stays a label, never a blocking review queue. The match still applies; it just carries its provenance.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Turn on provenance. The same Matched list, now showing which rows are strong and which is a single-candidate guess worth a glance.</span>
+            </div>
+            <div class="card">
+              <label class="switch" style="margin-bottom:12px"><span>Show how each row was matched</span><button class="toggle" id="provToggle" aria-label="Toggle provenance"></button></label>
+              <div class="prov">
+                <div class="ph"><span>Matched &middot; BANK USD</span><span>basis</span></div>
+                <div class="prow"><span class="pi">INV-20418 &middot; Acme Ltd<i>receivable</i></span><span class="amt">$12,400.00</span><span class="pbadge" data-b="strong">by document number</span></div>
+                <div class="prow"><span class="pi">Bill 7781 &middot; Northwind<i>payable, SEPA</i></span><span class="amt">$3,120.00</span><span class="pbadge" data-b="strong">by end-to-end id</span></div>
+                <div class="prow" id="provFlag"><span class="pi">JE &middot; "Consulting"<i>single candidate</i></span><span class="amt">$2,500.00</span><span class="pbadge weak" data-b="weak">by amount + date</span></div>
+                <div class="prow"><span class="pi">Rent &middot; Landlord LLC<i>custom rule</i></span><span class="amt">$6,000.00</span><span class="pbadge" data-b="strong">by rule, reviewed</span></div>
+              </div>
+              <div class="balcap" id="provCap">With provenance off, all four rows read as equally settled. That is today.</div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p><b>"Matched" stops being one word for four different levels of certainty.</b> The conservative engine is untouched; the screen just tells you which matches are facts and which are good guesses.</p>
+        </div>
+      </div>
+
+      <!-- P4 difference decomposition -->
+      <div class="ppanel" data-panel="3">
+        <div class="grid g2">
+          <div>
+            <h3>Split the Difference into timing and unexplained</h3>
+            <p class="mt10" style="color:var(--ink2)">The single Difference figure blends items that will clear on their own with items that are genuinely wrong. Light's own guidance says age is what tells them apart. So decompose it: a timing part that is expected to clear, and an unexplained part that is aging and needs a person. One number becomes a sentence you can act on.</p>
+            <ul class="tk a mt16">
+              <li><b>Timing</b> is deposits in transit and outstanding payments inside their expected window.</li>
+              <li><b>Unexplained</b> is everything past its window, aged, and surfaced for investigation.</li>
+              <li>An item flips from timing to unexplained automatically once it passes its expected settlement.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tryit">
+              <span class="tp">Try it</span>
+              <span class="ti">Age the reconciliation. Watch the harmless timing part shrink as items clear, and the unexplained part stand out for a human.</span>
+            </div>
+            <div class="card">
+              <label>Days into the reconciliation</label>
+              <div style="font-family:var(--sans);font-weight:800;font-size:34px;letter-spacing:-.02em;margin:4px 0 6px" class="tnum" id="dxDays">2 days</div>
+              <input type="range" min="0" max="40" value="2" id="dxRange" />
+              <div class="diffbar" id="dxBar"><i class="d-time" id="dxTimeBar"></i><i class="d-unx" id="dxUnxBar"></i></div>
+              <div class="diffgrid">
+                <div class="diffq time"><div class="dk">Timing, will clear</div><div class="dv tnum" id="dxTime">$8,180</div><p id="dxTimeP">Deposits in transit and outstanding payments, still inside their window.</p></div>
+                <div class="diffq unx"><div class="dk">Unexplained, investigate</div><div class="dv tnum" id="dxUnx">$250</div><p id="dxUnxP">Aged past the expected window. This is the part a person should look at.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span class="tk">What this shows</span>
+          <p><b>A $8,430 Difference is not one problem.</b> It is $8,180 that will take care of itself and $250 that will not. The screen should say which is which, the way a controller already reasons.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="why rv mt30" style="max-width:860px">
+      <span class="tk">Guardrail</span>
+      <p><b>FX honesty.</b> For a multi-currency account, label the home-currency figure "at transaction-date rates, not revalued since the last close," so a mid-month consolidated cash number is never read as revalued truth. It respects Light's deliberate choice to tie revaluation to a human-run close, and just refuses to let the unrevalued figure pose as final.</p>
+    </div>
+
+    <div class="takeaway rv mt22">
+      <span class="tk">The fix in one line</span>
+      <p><b>Date every balance, separate the money in transit, let a match say how it was made, and split the Difference into will-clear and investigate.</b> None of it touches the gentle sync or the careful matcher. All of it stops the screen from claiming more than it can back.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 4 -->
+<section id="system" class="sec-cream sec-line">
+  <div class="wrap">
+    <div class="chapter rv"><span class="cn">04</span><span class="cl">The system</span><span class="ln"></span></div>
+    <h2 class="rv">Honest, without hammering the bank</h2>
+    <p class="lead rv mt10" style="max-width:780px">The tempting fix is the wrong one: poll the bank constantly so the balance is always live. Banks throttle exactly that, and Light's own docs warn that repeated manual syncs make rate limiting worse. The point of Settled Truth is that it buys honesty with no extra polling. It surfaces the age and the pending drawer Light already has, instead of chasing a freshness the bank will not grant.</p>
+
+    <div class="panel rv mt30">
+      <div class="panel-head">
+        <span class="ttl">Two ways to make the balance trustworthy</span>
+        <label class="switch"><span>Poll the bank harder</span><button class="toggle lava" id="pollToggle" aria-label="Toggle aggressive polling"></button></label>
+      </div>
+      <div class="tryit">
+        <span class="tp">Try it</span>
+        <span class="ti">Run a day of feed requests with aggressive polling on, then off. Watch what the bank does to the requests you were never allowed to make.</span>
+      </div>
+      <div class="livestats">
+        <div class="lstat got"><span class="v tnum" id="psGot">0</span><span class="l">synced cleanly</span></div>
+        <div class="lstat stale"><span class="v tnum" id="psStale">0</span><span class="l">served from last good sync</span></div>
+        <div class="lstat block"><span class="v tnum" id="psBlock">0</span><span class="l">throttled, 429</span></div>
+      </div>
+      <div class="bars"><i class="bg-got" id="pbGot" style="width:0"></i><i class="bg-stale" id="pbStale" style="width:0"></i><i class="bg-block" id="pbBlock" style="width:0"></i></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn btn-sm btn-dark" id="runDay">Run a day of syncs</button>
+        <button class="btn btn-sm btn-o" id="runReset">Reset</button>
+      </div>
+      <div class="sim-out" id="psOut">
+        <div class="h">Ready</div>
+        <p>A feed can only be pulled so often before the bank says no. The question is what the product does with the hours in between.</p>
+      </div>
+    </div>
+
+    <h3 class="rv mt40">Honesty in depth</h3>
+    <p class="rv mt10" style="max-width:740px;color:var(--ink2)">Each layer catches what the one before it missed. The floor is a single promise: never render a figure as current, settled or reconciled when the product cannot stand behind that word.</p>
+    <div class="chain rv mt22" id="chain">
+      <div class="rung" data-r="0"><div class="lv">Layer 1</div><div class="nm">Dated balance</div><div class="st">an age on every figure</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="1"><div class="lv">Layer 2</div><div class="nm">In-transit drawer</div><div class="st">pending shown, not hidden</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="2"><div class="lv">Layer 3</div><div class="nm">Provenance</div><div class="st">how each match was made</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="3"><div class="lv">Layer 4</div><div class="nm">Split Difference</div><div class="st">will-clear vs investigate</div></div>
+      <div class="carrow">&rarr;</div>
+      <div class="rung" data-r="4"><div class="lv">Floor</div><div class="nm">Never overclaim</div><div class="st">no unbacked "settled"</div></div>
+    </div>
+
+    <h3 class="rv mt40">Where Settled Truth must hold its nerve</h3>
+    <p class="rv mt10" style="max-width:740px;color:var(--ink2)">An honesty layer is only honest if it also admits its own limits. These are the cases where the right move is to say less, not more.</p>
+    <div class="rv mt22">
+      <div class="etabs" id="etabs">
+        <button class="etab on" data-e="0">Feeds without pending</button>
+        <button class="etab" data-e="1">Fresh is not real time</button>
+        <button class="etab" data-e="2">A single candidate still guesses</button>
+        <button class="etab" data-e="3">Booked only, by design</button>
+      </div>
+      <div class="epanel on" data-ep="0"><div class="card"><h3 style="font-size:19px">Not every feed reports pending</h3><p class="mt10" style="color:var(--ink2)">Some providers send booked transactions only, with no view of what is pending. The in-transit drawer must then say "pending not reported by this feed," never imply it is zero. An empty drawer you cannot vouch for is its own small lie.</p></div></div>
+      <div class="epanel" data-ep="1"><div class="card"><h3 style="font-size:19px">"Fresh" means recently synced, not live</h3><p class="mt10" style="color:var(--ink2)">A green freshness chip says Light pulled the feed recently. It cannot promise the bank itself is real time, since the bank still posts on its own clock. The chip is a claim about the sync, and the wording has to keep it that honest, no more.</p></div></div>
+      <div class="epanel" data-ep="2"><div class="card"><h3 style="font-size:19px">One candidate is still a guess</h3><p class="mt10" style="color:var(--ink2)">The conservative engine matches an amount-and-date rule only when exactly one entry qualifies. That is sound, and still a coincidence sometimes. Provenance marks it as the weaker basis so it gets a human glance, rather than quietly counting as a fact.</p></div></div>
+      <div class="epanel" data-ep="3"><div class="card"><h3 style="font-size:19px">Booked-only import stays</h3><p class="mt10" style="color:var(--ink2)">Settled Truth does not start importing unposted transactions, because pending items can change or vanish. It surfaces the gap those items create, with the in-transit drawer, instead of pretending to close it. The honest move is to show the gap, not to fake its absence.</p></div></div>
+    </div>
+
+    <h3 class="rv mt40">What actually gets built</h3>
+    <div class="rows rv mt22">
+      <div class="row"><div class="a"><div class="t">Balance age</div><div class="d">on every figure</div></div><div class="b">Bind the existing sync timestamp to the Bank balance and render a freshness chip. <b>No new polling;</b> it reads data Light already keeps.</div></div>
+      <div class="row"><div class="a"><div class="t">In-transit drawer</div><div class="d">reconciled / transit / available</div></div><div class="b">Roll known pending items, deposits in transit and outstanding payments into a visible reserve, so <b>projected cash</b> is a line, not a sticky note.</div></div>
+      <div class="row"><div class="a"><div class="t">Match provenance</div><div class="d">a label per row</div></div><div class="b">Record which rule matched each row and show its basis. Strong versus weak evidence stops <b>looking identical</b> on the Matched tab.</div></div>
+      <div class="row"><div class="a"><div class="t">Difference split</div><div class="d">timing vs unexplained</div></div><div class="b">Decompose the Difference using age the engine already tracks, flipping an item to <b>investigate</b> once it passes its window.</div></div>
+      <div class="row"><div class="a"><div class="t">FX label</div><div class="d">"not revalued since close"</div></div><div class="b">Mark an unrevalued home-currency figure so a mid-month consolidated number is <b>never read as final</b>.</div></div>
+    </div>
+
+    <div class="callout rv mt30"><b>On cost:</b> none of this asks the bank for more. The sync stays gentle, the matcher stays conservative, the import stays booked-only. The work is surfacing age, pending and provenance that Light already holds, and decomposing a number it already computes. It is an honesty layer on the screen, not a rebuild of the feed.</div>
+  </div>
+</section>
+
+<!-- DOCUMENT -->
+<section id="doc" class="sec-white sec-line">
+  <div class="wrap narrow">
+    <div class="chapter rv"><span class="cn">Doc</span><span class="cl">The written review</span><span class="ln"></span></div>
+    <div class="doc rv">
+      <div class="dhead">
+        <div>
+          <h3>The Balance You Cannot Date</h3>
+          <div class="sub">the full review, in eight parts</div>
+        </div>
+        <div class="meta">Tanishq Choudhury<br>January 2027<br>Independent teardown</div>
+      </div>
+      <div class="dbody">
+        <div class="part"><div class="pn">Part 1</div><h4>The everyday check</h4><p>A finance team opens Bank reconciliation to answer one question before releasing a payment run: how much is really in the account. Light answers with a clean row, Bank balance, Ledger balance, a Difference of 0.00, and a "Synced" timestamp that reads like a live feed. It is the most ordinary check in the product, run many times a day, and it is the one most quietly capable of being out of date.</p></div>
+        <div class="part"><div class="pn">Part 2</div><h4>Two balances, two truths</h4><p>The Ledger balance is Light's own posted, immutable record. The Bank balance is a copy of the bank, taken at the last feed sync. The screen places them side by side as if they were two readings of one fact, but one is ground truth and the other is a snapshot with an age the screen does not show. When the snapshot is hours old, nothing on the number admits it.</p></div>
+        <div class="part"><div class="pn">Part 3</div><h4>Why the snapshot drifts</h4><p>Three documented behaviours pull the Bank balance away from reality between syncs. Feeds run daily or every 12 hours, so the figure can be up to a day old. Only booked transactions are imported, so anything the bank still calls pending is absent. And for a foreign-currency account, the home-currency figure sits at transaction-date rates until someone runs the close. Each is a sound design choice. Together they mean the number is often a reasonable guess dressed as a fact.</p></div>
+        <div class="part"><div class="pn">Part 4</div><h4>The 0.00 that reassures</h4><p>The Difference between Bank and Ledger is shown as a single number, and a 0.00 reads as "all reconciled." But that figure blends timing items that will clear on their own with real errors, and Light's own guidance says only age tells them apart. A calm Difference can sit on top of a pending wire, an uncleared batch, and a stale feed, and look exactly like a clean account.</p></div>
+        <div class="part"><div class="pn">Part 5</div><h4>The three traps</h4><p>From that one gap, three harms follow. The phantom balance: you read the Bank balance to size a payment run and over-commit, because the money already leaving is not in it. The confident wrong match: an amount-and-date rule matched a single candidate and sits on the Matched tab with no confidence shown, looking as settled as an exact document match. The FX mirage: a mid-month consolidated cash figure, read at transaction-date rates, reported upward as current. Each is a direct consequence of acting on a number the screen could not date.</p></div>
+        <div class="part"><div class="pn">Part 6</div><h4>Settled Truth: date it, separate it</h4><p>The first plank costs nothing at the bank and changes the screen. Bind the sync timestamp Light already keeps to the balance and show a freshness chip: fresh within the account's cadence, stale when overdue, feed down when the authorization expired. The second splits one held number into three honest ones, reconciled, in transit, and available as a labelled projection, turning the reconciliation reserve that finance tracks by hand into a line on the screen.</p></div>
+        <div class="part"><div class="pn">Part 7</div><h4>Settled Truth: attribute it, explain it</h4><p>The third plank keeps the deterministic matcher untouched and stamps each matched row with its basis, so an exact document-number match no longer looks identical to a single-candidate guess. The fourth decomposes the Difference into a timing part that will clear and an unexplained part that is aging, flipping an item from one to the other once it passes its expected window. Neither invents a fake confidence number; both show the certainty the engine already has.</p></div>
+        <div class="part"><div class="pn">Part 8</div><h4>Honest about its own limits</h4><p>An honesty layer has to admit where it cannot help. Some feeds never report pending, so the in-transit drawer must say so rather than show zero. A freshness chip promises a recent sync, not a real-time bank. A single-candidate match is marked the weaker basis, not erased. And the import stays booked-only by design, because pending items can vanish. Settled Truth surfaces the gap honestly; it does not pretend to close it. A balance you cannot date is a cash position you cannot trust, and the fix is simply to let the screen say what it knows.</p></div>
+      </div>
+      <div class="pdf-wrap">
+        <iframe class="pdfframe" src="settled-truth.pdf#view=FitH" title="The Balance You Cannot Date, full review PDF" loading="lazy"></iframe>
+      </div>
+      <div class="dfoot">
+        <span class="note">Same review, print and PDF format.</span>
+        <a class="btn btn-ghost btn-sm" href="settled-truth.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Open the PDF</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <h3>A balance you cannot date is a cash position you cannot trust.</h3>
+      <div class="by">
+        <span class="nm">Tanishq Choudhury</span><br>
+        January 2027<br>
+        field note 03
+        <br><span class="pill">Independent teardown &middot; built from public docs</span>
+      </div>
+    </div>
+    <div class="src">
+      Sources. Light Help Center: "Common Issues and Solutions" (a balance that disagrees with the bank; feeds sync daily or every 12 hours, up to 24 hours to appear); "Automated Bank Reconciliation" (the Accounts screen shows Bank balance, Ledger balance and the Difference); "Bank Connection Troubleshooting" (booked transactions only; FX booked at transaction-date rates and revalued at a human-run close); "AI-Assisted Reconciliation" (matches applied directly, no confidence score, no accept or reject step; conservative single-candidate matching); "Resolving Discrepancies" (timing versus error, and age as the signal); "Understanding Light's General Ledger" (the immutable ledger as posted truth). Quoted lines are from Light's own writing. Account names and figures in the mockups are illustrative. The failure framing and the proposed Settled Truth design are the author's review and opinion, built from Light's public documentation, not a description of Light's internal systems. This is an independent teardown built entirely from Light's public documentation.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  document.documentElement.classList.remove('no-js');
+  document.body.classList.add('js');
+  var fmt=function(n){return '$'+Math.round(n).toLocaleString('en-US');};
+  var fmt2=function(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+
+  /* progress bar */
+  var prog=document.getElementById('prog');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var p=max>0?(h.scrollTop||document.body.scrollTop)/max:0;
+    prog.style.transform='scaleX('+p+')';
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* reveal on scroll */
+  var rvs=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    rvs.forEach(function(el){io.observe(el);});
+  } else { rvs.forEach(function(el){el.classList.add('in');}); }
+
+  /* ---------- Chapter 1: dual-device timeline ---------- */
+  var SCREEN=142800;
+  var STOPS=[
+    {ago:'synced just now', chip:'',      label:'Synced now', trn:0,
+       ev:'<b>Fresh.</b> You just synced. For this minute, the copy on screen is a fair reading of the account.'},
+    {ago:'synced 6h ago',   chip:'',      label:'6h ago', trn:4000,
+       ev:'A customer <b>wire of $4,000</b> lands at the bank, still pending. It is real money in the account, and it is nowhere on the screen: Light imports booked items only.'},
+    {ago:'synced 12h ago',  chip:'',      label:'12h ago', trn:4000,
+       ev:'Twelve hours on, still inside the daily cadence, so the chip stays green. The Bank balance has not moved, and it is already $4,000 light.'},
+    {ago:'synced 18h ago',  chip:'stale', label:'18h ago', trn:-2200,
+       ev:'<b>Stale.</b> Overnight a <b>$6,200 card batch</b> clears. Real cash is now <b>below</b> the screen, and the sync is past the account\u2019s cadence. The number still reads $142,800.00.'},
+    {ago:'synced 24h ago',  chip:'stale', label:'24h ago', trn:-2200,
+       ev:'A full day old. The Bank balance has not changed once, the Difference still shows 0.00, and the screen looks exactly as settled as it did at the start.'},
+    {ago:'synced 79 days ago', chip:'down', label:'79d ago', trn:-2200, down:true,
+       ev:'<b>Feed down.</b> When a bank consent lapses, the feed stops syncing entirely. Here, <b>79 days</b> on, nothing has synced, yet the reconciliation screen still presents the Bank balance as a firm figure. Illustrative, but exactly the behaviour Light\u2019s docs describe.'}
+  ];
+  var tl=document.getElementById('tl'), webRecon=document.getElementById('webRecon'), phoneCash=document.getElementById('phoneCash'),
+      devNote=document.getElementById('devNote'), stToggle=document.getElementById('stToggle'),
+      tlStops=document.getElementById('tlStops').children;
+  var stMode=false;
+  function chipHTML(s){
+    var cls='sync-chip'+(s.chip==='down'?' down':s.chip==='stale'?' stale':'');
+    return '<span class="'+cls+'"><span class="pd"></span>'+(s.down?'Feed down':s.label)+'</span>';
+  }
+  function renderDev(){
+    var i=+tl.value, s=STOPS[i], chip=chipHTML(s);
+    for(var k=0;k<tlStops.length;k++) tlStops[k].classList.toggle('on',k===i);
+    if(!stMode){
+      webRecon.innerHTML=
+        '<table class="rmini"><thead><tr><th class="l">Account</th><th>Synced</th><th>Bank balance</th><th>Ledger</th><th>Difference</th></tr></thead><tbody>'+
+        '<tr><td class="l"><span class="acct">BANK USD<i>USD account</i></span></td><td>'+chip+'</td><td class="big">'+fmt2(SCREEN)+'</td><td>'+fmt2(SCREEN)+'</td><td class="diff0">$0.00</td></tr>'+
+        '</tbody></table>';
+      phoneCash.innerHTML=
+        '<div class="pcard"><div class="pk">USD account</div><div class="pv">'+fmt2(SCREEN)+'</div>'+
+        '<div class="pline"><span>Bank balance</span>'+chip+'</div></div>';
+    } else {
+      var rec=fmt2(SCREEN), tr=(s.trn<0?'-':'+')+fmt2(Math.abs(s.trn)), av=fmt2(SCREEN+s.trn),
+          lbl=s.down?'as of 79 days':s.ago.replace('synced ','');
+      webRecon.innerHTML=
+        '<div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">'+chip+'<span style="font-family:var(--mono);font-size:11px;color:var(--mute)">BANK USD &middot; '+s.ago+'</span></div>'+
+        '<div class="wbal">'+
+          '<div class="wb rec"><span class="k"><b>Reconciled</b>booked, matched</span><span class="v">'+rec+'</span></div>'+
+          '<div class="wb trn"><span class="k"><b>In transit</b>net pending</span><span class="v">'+tr+'</span></div>'+
+          '<div class="wb"><span class="k"><b>Available (projected)</b>reconciled + in transit</span><span class="v">'+av+'</span></div>'+
+        '</div>';
+      phoneCash.innerHTML=
+        '<div class="pcard"><div class="pk">Reconciled &middot; '+lbl+'</div><div class="pv">'+rec+'</div>'+
+        '<div class="pline"><span>In transit</span><b>'+tr+'</b></div>'+
+        '<div class="pline"><span>Available</span><b>'+av+'</b></div>'+
+        '<div style="margin-top:11px">'+chip+'</div></div>';
+    }
+    devNote.className='devnote'+(s.chip==='down'?' down':s.chip==='stale'?' stale':'');
+    devNote.innerHTML=s.ev+(stMode?' <span style="color:var(--good-deep)"><b>Settled Truth on:</b> the balance now carries its age, and the money in transit is a line, not a silence.</span>':'');
+  }
+  tl.addEventListener('input',renderDev);
+  stToggle.addEventListener('click',function(){stMode=!stMode;stToggle.classList.toggle('on',stMode);renderDev();});
+  for(var q=0;q<tlStops.length;q++){(function(qq){tlStops[qq].addEventListener('click',function(){tl.value=qq;renderDev();});})(q);}
+  document.getElementById('tlReset').addEventListener('click',function(){tl.value=0;stMode=false;stToggle.classList.remove('on');renderDev();});
+  renderDev();
+
+  /* ---------- Chapter 2: feed pipeline ---------- */
+  var feedToggle=document.getElementById('feedToggle'),
+      links=[].slice.call(document.querySelectorAll('#pipe .plink')),
+      feedNode=document.getElementById('feedNode'),
+      feedReadout=document.getElementById('feedReadout'),feedReadoutV=document.getElementById('feedReadoutV');
+  var feedOn=true;
+  function renderFeed(){
+    if(feedOn){
+      feedToggle.classList.add('on');
+      links[0].className='plink';links[1].className='plink';
+      feedNode.className='pnode';
+      feedReadout.className='readout';
+      feedReadoutV.innerHTML='<b>Fresh.</b> The feed ran recently and booked transactions are current. The Bank balance on screen matches what your bank had posted at the last sync. Pending items are still excluded, by design, until the bank books them.';
+    } else {
+      feedToggle.classList.remove('on');
+      links[0].className='plink dead';links[1].className='plink dead';
+      feedNode.className='pnode frozen';
+      feedReadout.className='readout dead';
+      feedReadoutV.innerHTML='<b>Feed down.</b> The authorization expired or the bank is unreachable, so no new sync is arriving. The Ledger balance is still live from your postings, but the Bank balance is frozen at the last good sync, and the screen keeps presenting that frozen figure as the account balance.';
+    }
+  }
+  feedToggle.addEventListener('click',function(){feedOn=!feedOn;renderFeed();});
+  renderFeed();
+
+  /* ---------- Chapter 3a: planks tabs ---------- */
+  var ptabs=document.getElementById('ptabs'),panels=[].slice.call(document.querySelectorAll('.ppanel'));
+  ptabs.addEventListener('click',function(e){
+    var b=e.target.closest('.ptab'); if(!b)return;
+    var i=+b.getAttribute('data-p');
+    [].forEach.call(ptabs.children,function(c){c.classList.remove('on');}); b.classList.add('on');
+    panels.forEach(function(p){p.classList.toggle('on',+p.getAttribute('data-panel')===i);});
+  });
+
+  /* ---------- P1 freshness slider ---------- */
+  var frRange=document.getElementById('frRange'),frVal=document.getElementById('frVal'),
+      frBadge=document.getElementById('frBadge'),frH=document.getElementById('frH'),frP=document.getElementById('frP'),frState=document.getElementById('frState');
+  function renderFresh(){
+    var h=+frRange.value; frVal.textContent=h+'h';
+    var bg,bd,ink,badge,head,p;
+    if(h<13){ bg='var(--good-tint)';bd='var(--good-line)';ink='var(--good-deep)';badge='Fresh';
+      head='Safe to read as current'; p='Synced '+h+' hour'+(h===1?'':'s')+' ago, within this account\'s daily cadence. The Bank balance is a fair reading right now.'; }
+    else if(h<26){ bg='var(--amber-tint)';bd='var(--amber-line)';ink='var(--amber-deep)';badge='Stale';
+      head='Standing, but overdue'; p='It has been '+h+' hours since the last sync, past the account\'s cadence. The figure still shows, with its age on it, so no one mistakes it for live.'; }
+    else { bg='var(--lava-paper)';bd='var(--lava-line)';ink='var(--lava-ink)';badge='Overdue / feed down';
+      head='As of the last good sync'; p='No successful sync for '+h+' hours. The balance reads "as of '+h+'h ago" and the chip links to renew the connection, rather than posing as today\'s number.'; }
+    frState.style.background=bg;frState.style.borderColor=bd;
+    frBadge.style.background=bg;frBadge.style.color=ink;frBadge.style.border='1px solid '+bd;
+    frBadge.textContent=badge;frH.textContent=head;frP.textContent=p;
+  }
+  frRange.addEventListener('input',renderFresh);renderFresh();
+
+  /* ---------- P2 three-line balance ---------- */
+  var balToggle=document.getElementById('balToggle'),balCard=document.getElementById('balCard'),balCap=document.getElementById('balCap');
+  var balThree=true, balPend=0;
+  function renderBal(){
+    var rec=142800, trn=-6200-balPend /* base pending out 6200, plus added wires as +in */, avail;
+    // in transit = pending in - pending out ; base: 4000 in already? keep simple: base in-transit = -6200 (card batch), wires add +4000
+    var inTransit=-6200+balPend;
+    avail=rec+inTransit;
+    if(balThree){
+      balCard.innerHTML=
+        '<div class="balrow rec"><span class="bl"><b>Reconciled</b><i>booked, matched &middot; as of 3h ago</i></span><span class="bv tnum">'+fmt2(rec)+'</span></div>'+
+        '<div class="balrow trn"><span class="bl"><b>In transit</b><i>net pending, deposits &amp; outstanding</i></span><span class="bv tnum">'+(inTransit<0?'-':'+')+fmt2(Math.abs(inTransit))+'</span></div>'+
+        '<div class="balrow avl"><span class="bl"><b>Available (projected)</b><i>reconciled + in transit</i></span><span class="bv tnum">'+fmt2(avail)+'</span></div>';
+      balCap.innerHTML='Three numbers show the in-transit items, without ever dressing a projection up as the reconciled balance.';
+    } else {
+      balCard.innerHTML='<div class="balrow one"><span class="bl"><b>Bank balance</b><i>one number, synced 3h ago</i></span><span class="bv tnum">'+fmt2(rec)+'</span></div>';
+      balCap.innerHTML='One number hides the in-transit items. It reads '+fmt2(rec)+' while '+fmt2(Math.abs(inTransit))+' is already in motion.';
+    }
+  }
+  balToggle.addEventListener('click',function(){balThree=!balThree;balToggle.classList.toggle('on',balThree);renderBal();});
+  document.getElementById('balWire').addEventListener('click',function(){balPend+=4000;renderBal();});
+  document.getElementById('balReset').addEventListener('click',function(){balPend=0;renderBal();});
+  renderBal();
+
+  /* ---------- P3 provenance ---------- */
+  var provToggle=document.getElementById('provToggle'),provCap=document.getElementById('provCap'),
+      provBadges=[].slice.call(document.querySelectorAll('.pbadge')),provFlag=document.getElementById('provFlag');
+  var provOn=false;
+  function renderProv(){
+    provBadges.forEach(function(b){b.classList.toggle('show',provOn);});
+    provFlag.classList.toggle('flag',provOn);
+    provCap.innerHTML=provOn
+      ? 'With provenance on, three rows are strong evidence and one, the single-candidate amount-and-date match, is flagged for a glance. The match still stands; it just shows its basis.'
+      : 'With provenance off, all four rows read as equally settled. That is today.';
+  }
+  provToggle.addEventListener('click',function(){provOn=!provOn;provToggle.classList.toggle('on',provOn);renderProv();});
+  renderProv();
+
+  /* ---------- P4 difference decomposition ---------- */
+  var dxRange=document.getElementById('dxRange'),dxDays=document.getElementById('dxDays'),
+      dxTime=document.getElementById('dxTime'),dxUnx=document.getElementById('dxUnx'),
+      dxTimeBar=document.getElementById('dxTimeBar'),dxUnxBar=document.getElementById('dxUnxBar'),
+      dxTimeP=document.getElementById('dxTimeP'),dxUnxP=document.getElementById('dxUnxP');
+  function renderDx(){
+    var d=+dxRange.value; dxDays.textContent=d+(d===1?' day':' days');
+    // timing pool of 7,680 clears between day 2 and day 12; a stuck 500 flips to unexplained past day 10; base error 250.
+    var good=7680, stuck=500, baseUnx=250;
+    var cleared=Math.min(good, Math.round(good*Math.max(0,d-2)/10));
+    var flipped=d>10?stuck:0;
+    var timing=(good-cleared)+(d>10?0:stuck);
+    var unexplained=baseUnx+flipped;
+    var tot=(timing+unexplained)||1;
+    dxTimeBar.style.width=(timing/tot*100)+'%';
+    dxUnxBar.style.width=(unexplained/tot*100)+'%';
+    dxTime.textContent=fmt(timing);
+    dxUnx.textContent=fmt(unexplained);
+    dxTimeP.textContent = timing>0
+      ? 'Deposits in transit and outstanding payments still inside their window. '+fmt(cleared)+' has already cleared and left the Difference.'
+      : 'Everything timing-related has cleared. What is left is not timing.';
+    dxUnxP.textContent = flipped>0
+      ? fmt(flipped)+' slipped past its expected window and flipped from timing to unexplained, so the whole '+fmt(unexplained)+' now wants a person.'
+      : 'Aged past the expected window. This is the part a person should look at.';
+  }
+  dxRange.addEventListener('input',renderDx);renderDx();
+
+  /* ---------- Chapter 4: polling sim ---------- */
+  var pollToggle=document.getElementById('pollToggle'),runDay=document.getElementById('runDay'),runReset=document.getElementById('runReset'),
+      psGot=document.getElementById('psGot'),psStale=document.getElementById('psStale'),psBlock=document.getElementById('psBlock'),
+      pbGot=document.getElementById('pbGot'),pbStale=document.getElementById('pbStale'),pbBlock=document.getElementById('pbBlock'),
+      psOut=document.getElementById('psOut');
+  var pollOn=false,running=false;
+  pollToggle.addEventListener('click',function(){pollOn=!pollOn;pollToggle.classList.toggle('on',pollOn);});
+  function setPbars(g,s,b){var t=g+s+b||1;pbGot.style.width=(g/t*100)+'%';pbStale.style.width=(s/t*100)+'%';pbBlock.style.width=(b/t*100)+'%';}
+  function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+  function resetPoll(){psGot.textContent='0';psStale.textContent='0';psBlock.textContent='0';setPbars(0,0,0);
+    psOut.className='sim-out';psOut.innerHTML='<div class="h">Ready</div><p>A feed can only be pulled so often before the bank says no. The question is what the product does with the hours in between.</p>';}
+  runReset.addEventListener('click',function(){if(!running)resetPoll();});
+  runDay.addEventListener('click',function(){
+    if(running)return;running=true;runDay.disabled=true;
+    var total=288; // 5-min slots in a day
+    var tGot,tStale,tBlock;
+    if(pollOn){ tGot=24; tStale=0; tBlock=total-tGot; } // hammering: few clean, most throttled
+    else { tGot=2; tStale=total-2; tBlock=0; } // scheduled: 2 real syncs, rest served honestly from last good sync
+    var g=0,s=0,b=0,steps=32,i=0;
+    var iv=setInterval(function(){
+      i++;
+      g=Math.round(tGot*i/steps);s=Math.round(tStale*i/steps);b=Math.round(tBlock*i/steps);
+      psGot.textContent=g;psStale.textContent=s;psBlock.textContent=b;setPbars(g,s,b);
+      if(i>=steps){clearInterval(iv);running=false;runDay.disabled=false;
+        if(pollOn){bump(psBlock);psOut.className='sim-out bad';
+          psOut.innerHTML='<div class="h">The bank throttled you</div><p>Chasing a live balance, most requests came back <b>429, too many requests</b>. Light\'s own docs warn repeated syncs make this worse. You paid in reliability and still did not get a real-time balance.</p>';
+        } else {bump(psStale);psOut.className='sim-out good';
+          psOut.innerHTML='<div class="h">Gentle, and honest about it</div><p>Two scheduled syncs ran cleanly; the hours between were <b>served from the last good sync, dated and labelled</b>. No throttling, and no figure pretending to be live. Honesty, not more polling, did the work.</p>';
+        }
+      }
+    },28);
+  });
+  resetPoll();
+
+  /* ---------- Chapter 4: chain hover ---------- */
+  var chain=document.getElementById('chain'),rungs=[].slice.call(document.querySelectorAll('#chain .rung'));
+  rungs.forEach(function(r){
+    r.addEventListener('mouseenter',function(){
+      var idx=+r.getAttribute('data-r');
+      rungs.forEach(function(x){x.classList.toggle('on',+x.getAttribute('data-r')<=idx);});
+    });
+  });
+  chain.addEventListener('mouseleave',function(){rungs.forEach(function(x){x.classList.remove('on');});});
+
+  /* ---------- Chapter 4: edge tabs ---------- */
+  var etabs=document.getElementById('etabs'),epanels=[].slice.call(document.querySelectorAll('.epanel'));
+  etabs.addEventListener('click',function(e){
+    var b=e.target.closest('.etab'); if(!b)return;
+    var i=+b.getAttribute('data-e');
+    [].forEach.call(etabs.children,function(c){c.classList.remove('on');}); b.classList.add('on');
+    epanels.forEach(function(p){p.classList.toggle('on',+p.getAttribute('data-ep')===i);});
+  });
+})();
+</script>
+</body>
+</html>
